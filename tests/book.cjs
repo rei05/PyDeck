@@ -1,0 +1,26 @@
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('url'),path=require('path'),assert=require('assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:process.env.BROWSER||'chrome'})
+ try{
+  const page=await b.newPage({offline:true,viewport:{width:1170,height:870}})
+  await page.goto(pathToFileURL(path.resolve('dist/PyDeck-100.html')).href)
+  assert.equal(await page.locator('article').count(),100)
+  await page.fill('#search','q094')
+  assert.equal(await page.locator('article:visible').count(),1)
+  await page.fill('#search','')
+  await page.click('#toggle')
+  assert.equal(await page.locator('details[open]').count(),100)
+  await page.click('#toggle')
+  await page.emulateMedia({media:'print'})
+  const printJob=await page.pdf({preferCSSPageSize:true})
+  const pages=printJob.toString('binary').match(/\/Type\s*\/Page\b/g).length
+  console.log('Print pages:',pages)
+  assert.equal(pages,100)
+  await page.emulateMedia({media:'screen'})
+  await page.setViewportSize({width:375,height:750})
+  await page.click('#toggle')
+  assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+  console.log('Book checks passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+/view*.png
+/PyDeck-*.json
+/dist/PyDeck-*.json
+.DS_Store
+Thumbs.db
