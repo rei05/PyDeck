@@ -62,8 +62,8 @@ details pre{margin-top:12px;padding:16px 22px;background:#1b2137;color:#f5f5fc}
 <header><nav><a href="#top"><span>&lt;/&gt;</span>PyDeck</a><button id="toggle">解答をすべて開く</button><button onclick="window.print()">印刷する</button></nav></header>
 <main id="top"><section><small>Python 3 エンジニア認定基礎試験 対策</small>
 <h1>Python 基礎演習 100問・解答解説集</h1>
-<p>すべて標準入力からデータを読み、答えだけを標準出力に書く練習です。各問の「解答例と解説」を開くと実行できるコードと考え方を確認できます。印刷時には表示中の問題の解答をすべて展開します。</p>
-<p><a href="https://pythonic-exam.com/exam/basic">公式の出題範囲・出題比率</a>を参考にした非公式のオリジナル教材です。第13章は出題数が0のため省きました。<a href="https://docs.python.org/ja/3/tutorial/index.html">Python チュートリアル</a>も復習に活用してください。</p>
+<p>どの問題でも、標準入力からデータを読み取り、答えだけを標準出力に書いてください。各問の「解答例と解説」を開くと、解き方と実行できるコードを確認できます。印刷すると、画面に表示しているすべての問題に解答と解説が付きます。</p>
+<p>PyDeck は<a href="https://pythonic-exam.com/exam/basic">公式の出題範囲と出題比率</a>を参考にした非公式のオリジナル教材です。第13章は試験で出題されないため省きました。復習には<a href="https://docs.python.org/ja/3/tutorial/index.html">Python チュートリアル</a>もお使いください。</p>
 <div id="topics">"""
 blocks=[]
 for k,v in chapters.items():

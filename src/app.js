@@ -55,7 +55,7 @@ function updateSave(){
   if($('#save'))$('#save').innerHTML=icon('cloud',16)+(saved?'自動保存':'保存できません')
 }
 function persist(){
-  try{localStorage.setItem(key,JSON.stringify(state));saved=true}catch{if(saved)toast('保存できません。設定から学習データを書き出してください。');saved=false}
+  try{localStorage.setItem(key,JSON.stringify(state));saved=true}catch{if(saved)toast('このブラウザーに保存できません。「設定」から学習データを書き出してください。');saved=false}
   updateSave()
 }
 function toast(msg){
@@ -70,7 +70,7 @@ function layout(){
  '<div class="searchrow"><label>'+icon('search',17)+'<input type="search" placeholder="問題を検索" aria-label="問題を検索" id="search"></label>'+ib('filter','filter','絞り込み','filter')+'</div><div id="applied"></div><div id="list"></div></aside>'+
  '<div id="work"><section id="problem" class="panel"><div id="tabs" class="tabs"></div><article></article><div id="pager"></div></section>'+
  '<div id="right"><section class="panel" id="coding"><div class="dark"><div class="bar"><span class="filename">'+pythonMark+'main.py</span><span class="grow"></span><span id="version"><i></i>Python 3.12</span>'+ib('reset','reset','初期コードに戻す')+ib('expand','expand','エディターを拡大','zoom')+'</div><div id="editor"></div><div class="statusline"><span id="save"></span><span class="grow"></span><span id="cursor"></span><span>スペース: 4</span></div></div>'+
- '<div id="actions"><span class="shortcut">'+icon('keyboard',17)+'<span>Ctrl + Enter で実行</span></span><div class="grow"></div><button class="btn" id="run" data-do="run"></button><button id="submit" class="btn primary" data-do="submit" title="全ケースで採点して提出履歴に記録">'+icon('send',17)+'提出する</button></div></section>'+
+ '<div id="actions"><span class="shortcut">'+icon('keyboard',17)+'<span>Ctrl + Enter で実行</span></span><div class="grow"></div><button class="btn" id="run" data-do="run"></button><button id="submit" class="btn primary" data-do="submit" title="追加のテストも含めて採点し、提出履歴に保存します">'+icon('send',17)+'提出する</button></div></section>'+
  '<section class="panel" id="console"><div id="lowtabs" class="tabs"></div><div id="output" aria-live="polite"></div></section></div></div></main>'
  $('#search').oninput=e=>{search=e.target.value.trim().toLowerCase(); list()}
  cm=CodeMirror($('#editor'),{
@@ -155,7 +155,7 @@ function problem(){
     '<div class="examples">'+q.tests.slice(0,2).map(([x,y],i)=>pair(x,y,i+1)).join('')+'</div>'+
     '<details><summary>'+icon('bulb',18)+'ヒントを見る<span class="grow"></span>'+icon('chev',16)+'</summary><p>'+esc(q.hint)+'</p></details>'
  }else{
-    h+='<h3>'+icon('code')+'解答例</h3><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','解答例をコピー')+'</div><h3>'+icon('bulb')+'解説</h3><p>'+esc(q.explain)+'</p><h3>'+icon('flask')+'入力例で確認</h3>'+pair(...q.tests[0],1)+'<p class="muted">採点は標準出力で行います。別の書き方でも指定の出力になれば正解です。</p>'
+    h+='<h3>'+icon('code')+'解答例</h3><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','解答例をコピー')+'</div><h3>'+icon('bulb')+'解説</h3><p>'+esc(q.explain)+'</p><h3>'+icon('flask')+'入力例で確認</h3>'+pair(...q.tests[0],1)+'<p class="muted">採点の対象は標準出力です。解答例と違う書き方でも、すべてのテストで出力が一致すれば正解です。</p>'
  }
  $('article').innerHTML=h
  $('article').scrollTop=0
@@ -164,13 +164,13 @@ function problem(){
 
 function markStale(){
  let target=$('#stale')
- if(target)target.textContent=result.code===cm.getValue()?'':'コード変更前の結果'
+ if(target)target.textContent=result.code===cm.getValue()?'':'編集前のコードの結果です'
 }
 function badge(code){return '<span class="badge '+code+'">'+code+'</span>'}
 function setButtons(){
  $('#submit').disabled=!!job
  $('#run').innerHTML=job?icon('stop',16)+'中止':icon('play',16)+(lower==='custom'?'実行する':'テスト実行')
- $('#run').title=job?'実行中の処理を止める':lower==='custom'?'入力を指定して実行':'入出力例 2 件で実行'
+ $('#run').title=job?'実行中の処理を止める':lower==='custom'?'指定した入力で実行します':'2 つの入力例でコードを試します'
 }
 function renderOutput(){
  const c=$('#console')
@@ -179,29 +179,39 @@ function renderOutput(){
  setButtons()
  let el=$('#output');el.scrollTop=0
  if(lower==='custom'){
-    el.innerHTML='<div class="pad custom"><label for="custom">標準入力</label><textarea id="custom" spellcheck="false" maxlength="16384" placeholder="テストしたい入力を記入してください"></textarea><div class="customfoot">「実行する」で出力を確認できます。<button data-do="sample:0">入力例 1</button><button data-do="sample:1">入力例 2</button></div></div>'
+    el.innerHTML='<div class="pad custom"><label for="custom">標準入力</label><textarea id="custom" spellcheck="false" maxlength="16384" placeholder="試したい値を入力してください"></textarea><div class="customfoot">「実行する」で出力を確認できます。<button data-do="sample:0">入力例 1</button><button data-do="sample:1">入力例 2</button></div></div>'
     $('#custom').value=inputText
     $('#custom').oninput=e=>{inputText=e.target.value}
     return
  }
- if(job){el.innerHTML='<div class="empty"><span class="spinner"></span>'+(job.submit?'全ケースを採点しています…':'コードを実行しています…')+'</div>';return}
+ if(job){el.innerHTML='<div class="empty"><span class="spinner"></span>'+(job.submit?'提出したコードを採点しています…':'コードを実行しています…')+'</div>';return}
  if(!result){
-    el.innerHTML='<div class="empty">'+illustration+'<b>実行結果がここに表示されます</b><span>コードを書いて「テスト実行」を押してください</span></div>'
+    el.innerHTML='<div class="empty">'+illustration+'<b>ここに実行結果が表示されます</b><span>コードを書いたら「テスト実行」で試してみましょう</span></div>'
     return
  }
  const {rows,verdict,submit,total,custom}=result,ok=rows.filter(x=>x.state==='AC').length
  let html='<div class="pad"><div class="verdict">'+badge(verdict)+'<strong>'+(verdict==='AC'&&!submit?'テスト成功':labels[verdict])+'</strong>'+(custom?'':'<span>'+ok+' / '+total+' 件成功</span>')+'<small id="stale"></small></div>'
  if(verdict==='AC'&&submit){
-   html+='<div class="successline">すべてのテストケースに合格しました。<button data-do="tab:answer">解説を見る</button></div>'
+   html+='<div class="successline">すべてのテストで出力が一致しました。<button data-do="tab:answer">解説を見る</button></div>'
  }else if(verdict==='AC'){
-   html+='<div class="successline">入力例のテストに成功しました。「提出する」で全ケースを採点できます。</div>'
+   html+='<div class="successline">2 つの入力例で出力が一致しました。「提出する」でほかの入力も含めて採点できます。</div>'
  }
  if(rows.length>1)html+='<div class="casebar">'+rows.map((r,i)=>'<button data-do="case:'+i+'" class="'+(selected===i?'sel ':'')+r.state+'">'+icon(r.state==='AC'?'check':'x',13)+(i<2?'例 '+(i+1):'追加 '+(i-1))+'</button>').join('')+'</div>'
  const r=rows[selected]
  if(r){
    if(r.error)html+='<pre class="err">'+esc(r.error)+'</pre>'
    if(r.state==='RE'||r.state==='CE'){
-     const tips={IndentationError:'if や for、関数の本体を半角スペース 4 つ分下げてみましょう。',SyntaxError:'コロン、括弧や引用符の閉じ忘れ、全角の記号がないか確認しましょう。',NameError:'変数を使う前に代入があるか、名前の大文字と小文字が一致しているか確認しましょう。',ValueError:'整数への変換や、split() の結果を受け取る変数の個数を確かめましょう。',TypeError:'演算や関数の引数に使った値の型を確かめましょう。input() が返す値は文字列です。',IndexError:'要素が n 個のとき、先頭の添字は 0、末尾は n−1 です。',KeyError:'辞書の中に指定したキーがあるか確認しましょう。',EOFError:'入力を最後まで読み終えています。初期コードの input() と二重に読んでいないか確認しましょう。',ZeroDivisionError:'割り算や余りの計算で、割る数が 0 になっていないか確認しましょう。'}
+     const tips={
+       IndentationError:'if 文や for 文、関数の中では行頭を半角スペース 4 つ分ずつ下げてみましょう。',
+       SyntaxError:'コロンの書き忘れや、括弧と引用符の閉じ忘れがないか確認しましょう。全角の記号が混じっていないかも確認してください。',
+       NameError:'変数を使う前に値を代入したか、大文字と小文字を区別して同じ変数名を書いたかを確認しましょう。',
+       ValueError:'入力した文字列を整数に変換できるか確認しましょう。split() を使っている場合は、分割した値の数と受け取る変数の数も確認してください。',
+       TypeError:'計算に使った値や、関数に渡した引数の型を確認しましょう。input() の戻り値は文字列です。',
+       IndexError:'要素が n 個のとき、先頭の添字は 0、末尾は n−1 です。',
+       KeyError:'指定したキーが辞書にあるか確認しましょう。',
+       EOFError:'入力はすべて読み取りました。初期コードの input() で読んだ行をもう一度読もうとしていないか確認しましょう。',
+       ZeroDivisionError:'割り算や余りの計算で、割る数が 0 になっていないか確認しましょう。'
+     }
      const hint=Object.keys(tips).find(k=>r.error.includes(k))
      if(hint)html+='<p class="muted">'+tips[hint]+'</p>'
    }
@@ -257,7 +267,7 @@ async function start(submit){
       if(job!==j)return
       if(data.ready){
         clearTimeout(j.timer)
-        j.timer=setTimeout(()=>finish([{state:'TLE',error:'実行時間の上限（全ケース合計 3 秒）を超えたため中止しました。ループの終了条件を確認してください。',output:''}]),3000)
+        j.timer=setTimeout(()=>finish([{state:'TLE',error:'実行時間の合計が 3 秒を超えたため、処理を中止しました。ループの終了条件を確認してください。',output:''}]),3000)
         w.postMessage({code,cases})
       }else if(data.error){console.error(data.error);failed()}
       else if(Array.isArray(data.results)&&data.results.length)finish(data.results)
@@ -284,10 +294,10 @@ function stats(){
  dialog('学習記録','<div class="stats"><div>正解した問題<strong>'+counts()+' <small>/ 100</small></strong></div><div>要復習<strong>'+BANK.filter(p=>status(p.id)&&status(p.id)!=='AC').length+' <small>問</small></strong></div><div>未提出<strong>'+(100-Object.keys(state.recent).length)+' <small>問</small></strong></div></div><h4>章ごとの進捗</h4>'+Object.entries(CHAPTERS).map(([id,name])=>{
    let problems=BANK.filter(x=>x.ch==id),ok=problems.filter(x=>isSolved(x.id)).length
    return '<button class="score" data-do="study:'+id+'"><span>第'+id+'章</span><b>'+name+'</b><span class="track"><i style="width:'+100*ok/problems.length+'%"></i></span><small>'+ok+' / '+problems.length+'</small>'+icon('right',15)+'</button>'
- }).join('')+'<p class="muted">正解数は一度でも正解した問題の数です。直近の提出が不正解の問題は「要復習」にも含みます。章名を選ぶと、その章の演習に移動します。</p>','wide')
+ }).join('')+'<p class="muted">一度でも正解した問題は正解数に含まれます。その後の提出で間違えると、再び正解するまで「要復習」にも表示されます。章名を選ぶと、その章の問題を開けます。</p>','wide')
 }
 function history(){
- dialog('提出履歴','<p class="muted">新しい順に最大 150 件を保存します。テスト実行は含みません。</p>'+(state.history.length?state.history.map((r,i)=>'<button class="submission" data-do="detail:'+i+'">'+badge(r.verdict)+'<div><b>Q'+num(r.id)+'　'+esc(BANK[r.id-1].title)+'</b><small>'+new Date(r.ts).toLocaleString('ja-JP')+'　'+r.ok+' / '+r.total+' 件成功</small></div>'+icon('right',16)+'</button>').join(''):'<div class="empty">'+illustration+'<b>まだ提出はありません</b>「提出する」を押すと判定とコードが残ります。</div>'),'wide')
+ dialog('提出履歴','<p class="muted">提出したコードと判定結果を新しい順に最大 150 件保存します。「テスト実行」の結果は履歴に残りません。</p>'+(state.history.length?state.history.map((r,i)=>'<button class="submission" data-do="detail:'+i+'">'+badge(r.verdict)+'<div><b>Q'+num(r.id)+'　'+esc(BANK[r.id-1].title)+'</b><small>'+new Date(r.ts).toLocaleString('ja-JP')+'　'+r.ok+' / '+r.total+' 件成功</small></div>'+icon('right',16)+'</button>').join(''):'<div class="empty">'+illustration+'<b>まだ提出したコードはありません</b>「提出する」を押すと、ここに履歴が表示されます。</div>'),'wide')
 }
 function detail(i){
  const r=state.history[i]
@@ -295,12 +305,15 @@ function detail(i){
  CodeMirror.runMode(r.code,'python',$('#modal pre'))
 }
 function help(){
- dialog('PyDeck の使い方','<h4>1　コードを書く</h4><p>問題を選んで main.py を編集します。入力は input() などで読み、答えだけを print() で出力してください。初期コードは書き換えて構いません。</p>'+
- '<h4>2　試してから提出</h4><p>「テスト実行」は入力例 2 件を確認します。「カスタム入力」では自分のデータで試せます。Ctrl + Enter でも実行できます。「提出する」は追加の入力を含む全ケースを採点し、履歴に記録します。標準出力は末尾の改行 1 個を除いて完全一致で判定します。指定の文法を使ったかどうかは採点しません。</p>'+
- '<h4>3　判定を確認</h4><p>AC は正解、WA は出力の不一致、CE は構文エラー、RE は実行時エラーです。全ケース合計 3 秒を超えると TLE、1 ケースの出力が 16,384 文字を超えると OLE になります。原因が分からないときは「解答・解説」を開き、例と比べましょう。</p>'+
- '<h4>試験との対応</h4><p>Python 3 エンジニア認定基礎試験の出題比率をもとに、100 問に換算して各章に配分した非公式のオリジナル教材です。第 13 章の出題枠は 0 です。本試験は選択式で、この教材は全問がコード記述式です。</p>'+
+ dialog('PyDeck の使い方','<h4>1　コードを書く</h4><p>問題を選び、main.py に解答を書いてください。最初に表示されたコードは書き換えて構いません。input() などで入力を読み取り、print() で答えだけを出力します。</p>'+
+ '<h4>2　動作を試して提出する</h4><p>「テスト実行」を押すと、2 つの入力例でコードを試せます。自分で値を指定するには「カスタム入力」を開いてください。どちらも Ctrl + Enter で実行できます。</p>'+
+ '<p>「提出する」を押すと、入力例に加えてほかの入力でも採点し、結果を提出履歴に保存します。採点では標準出力の末尾の改行を 1 つだけ取り除き、残りが期待する出力と完全に一致するかを調べます。指定の文法を使ったかどうかは採点しません。</p>'+
+ '<h4>3　判定結果を確認する</h4><p>AC は正解、WA は出力の不一致、CE は構文エラー、RE は実行時エラーです。すべてのテストの実行時間が合計 3 秒を超えると TLE、1 回のテストで出力が 16,384 文字を超えると OLE になります。</p>'+
+ '<p>原因が分からないときは「解答・解説」を開き、自分のコードと解答例を比べてみましょう。</p>'+
+ '<h4>試験との対応</h4><p>PyDeck は Python 3 エンジニア認定基礎試験の出題比率に合わせて、全 100 問を各章に配分した非公式のオリジナル教材です。第 13 章からの出題はありません。本試験は選択式で、PyDeck ではすべての問題にコードを書いて答えます。</p>'+
  '<p><a href="https://pythonic-exam.com/exam/basic" target="_blank" rel="noopener noreferrer">公式の試験範囲 '+icon('link',14)+'</a>　<a href="https://docs.python.org/ja/3/tutorial/index.html" target="_blank" rel="noopener noreferrer">Python チュートリアル '+icon('link',14)+'</a></p>'+
- '<h4>実行環境とデータ</h4><p>Pyodide の Python 3.12.7 をブラウザーで実行します。外部パッケージの追加やネット接続が必要な処理には対応しません。自分が内容を理解しているコードだけを実行してください。履歴と下書きはこのブラウザーに保存します。ファイルを移す前に設定から書き出してください。</p><button class="linkbtn" data-do="licenses">使用ライブラリとライセンス</button>','wide')
+ '<h4>実行環境と学習データ</h4><p>Pyodide を使ってブラウザー上で Python 3.12.7 を実行します。外部パッケージの追加やインターネット接続が必要な処理には対応していません。内容を理解しているコードだけを実行してください。</p>'+
+ '<p>提出履歴と下書きはこのブラウザーに保存されます。PyDeck の HTML ファイルを移動する前に「設定」を開き、「書き出す」で学習データを保存してください。</p><button class="linkbtn" data-do="licenses">使用しているライブラリとライセンス</button>','wide')
 }
 function settings(){
  dialog('設定','<h4>エディター</h4><label class="setline">文字サイズ<div>'+ib('smaller','minus','文字を小さく')+'<span id="font">'+state.font+' px</span>'+ib('larger','plus','文字を大きく')+'</div></label><label class="setline">長い行を折り返す<input id="wrap" type="checkbox" '+(state.wrap?'checked':'')+'></label><h4>学習データ</h4><p class="muted">下書き、正解状況、ブックマーク、提出履歴をこのブラウザーに保存します。バックアップをファイルに書き出せます。</p><div class="filters"><button class="btn" data-do="export">'+icon('download')+'書き出す</button><button class="btn" data-do="import">'+icon('upload')+'読み込む</button></div><input type="file" id="incoming" accept=".json" hidden>')
@@ -317,7 +330,7 @@ async function restore(e){
    if(app!=='PyDeck-v1'||!id(p.last)||!ids(p.stars)||!ids(p.solved)||!Number.isInteger(p.font)||p.font<12||p.font>24||typeof p.wrap!=='boolean')throw Error()
    if(!Array.isArray(p.history)||p.history.length>150||!p.history.every(r=>id(r.id)&&validState(r.verdict)&&typeof r.code==='string'&&Number.isInteger(r.ts)&&Number.isInteger(r.ok)&&Number.isInteger(r.total)))throw Error()
    if(![p.drafts,p.recent].every(obj=>obj&&obj.constructor===Object&&Object.keys(obj).every(k=>id(+k)))||!Object.values(p.drafts).every(x=>typeof x==='string')||!Object.values(p.recent).every(validState))throw Error()
-   if(!confirm('現在の進捗と下書きを読み込んだデータに置き換えますか？'))return
+   if(!confirm('読み込むと、現在の学習データ（進捗や下書きなど）がファイルの内容に置き換わります。読み込みますか？'))return
    state=p;closeDialog();openProblem(p.last);toast('学習データを読み込みました')
  }catch{alert('PyDeck から書き出した有効な JSON ファイルを選んでください。')}
 }
