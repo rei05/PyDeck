@@ -44,7 +44,7 @@ const illustration='<svg viewBox="0 0 136 79" width="130" height="75" aria-hidde
 const key='pydeck-progress-v1', defaults=()=>({last:1,drafts:{},stars:[],history:[],solved:[],recent:{},font:15,wrap:true})
 let state=defaults(),saved=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{saved=false}
-let q=BANK[state.last-1]||BANK[0], cm, result=null, tab='problem', lower='result', inputText='', timer, job=null, selected=0, compact=false, filter='all', search='', chapterFilter=0
+let q=BANK[state.last-1]||BANK[0], cm, result=null, tab='lesson', lower='result', inputText='', timer, job=null, selected=0, compact=false, filter='all', search='', chapterFilter=0
 let folded=new Set(),sideWidth=matchMedia('(max-width:1100px)'),mobile=matchMedia('(max-width:800px)')
 let counts=()=>state.solved.length, isSolved=id=>state.solved.includes(id), starred=id=>state.stars.includes(id)
 const levels=['','入門','基本','応用']
@@ -97,7 +97,7 @@ function progress(){
 function filtered(){
  return BANK.filter(p=>
   (!chapterFilter||p.ch===chapterFilter)&&
-  (!search||('q'+num(p.id)+' '+p.title+' '+p.topic+' '+CHAPTERS[p.ch]+' '+p.body+' '+p.explain).toLowerCase().includes(search))&&
+  (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.explain,p.lesson.title,p.lesson.points,p.lesson.basics,p.lesson.detail].join(' ').toLowerCase().includes(search))&&
   ({all:true,new:!status(p.id),retry:status(p.id)&&status(p.id)!=='AC',solved:isSolved(p.id),star:starred(p.id)})[filter])
 }
 function list(reveal=false){
@@ -125,7 +125,8 @@ function openProblem(id,reveal=true){
  q=BANK[id-1];state.last=id
  document.title='Q'+num(id)+' '+q.title+' | PyDeck'
  folded.delete(String(q.ch))
- tab='problem';lower='result';result=null;inputText='';selected=0;compact=false
+ tab=state.drafts[id]!=null||status(id)?'problem':'lesson'
+ lower='result';result=null;inputText='';selected=0;compact=false
  document.body.classList.remove('drawer','zoomed')
  $('#console').classList.remove('small')
  refreshZoom()
@@ -137,7 +138,7 @@ function openProblem(id,reveal=true){
  if(mobile.matches&&reveal)window.scrollTo(0,0)
 }
 function navTab(action,which,txt,sym,current){
- return '<button class="tab '+(which===current?'active':'')+'" data-do="'+action+':'+which+'">'+icon(sym,17)+txt+'</button>'
+ return '<button class="tab '+(which===current?'active':'')+'" aria-pressed="'+(which===current)+'" data-do="'+action+':'+which+'">'+icon(sym,17)+txt+'</button>'
 }
 function block(text,copy=false,name=''){
  return '<div class="block">'+(name?'<div class="label">'+name+'</div>':'')+'<pre>'+esc(text)+'</pre>'+(copy?ib('copy','copy','コピー'):'')+'</div>'
@@ -146,19 +147,38 @@ function pair(a,b,i){
  return '<div class="pair">'+block(a,true,'入力例 '+i)+block(b,true,'出力例 '+i)+'</div>'
 }
 function star(){let b=$('#star'); b.classList.toggle('on',starred(q.id)); b.title=starred(q.id)?'ブックマークを外す':'ブックマークに追加'; b.setAttribute('aria-pressed',starred(q.id))}
+const lessonText=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>')
+function lessonPanel(l){
+ const output=block(l.output,false,'出力')
+ return '<div class="keypoint"><h3>'+icon('bulb')+'キーポイント</h3><p>'+lessonText(l.points)+'</p></div>'+
+   '<p>'+lessonText(l.basics)+'</p>'+
+   '<h3>'+icon('code')+'コード例<span class="grow"></span><button class="try" data-do="try">'+icon('play',14)+'例を試す</button></h3>'+
+   '<div class="block solution demo"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','コード例をコピー')+'</div>'+
+   '<div class="sample-output">'+(l.stdin?'<div class="pair">'+block(l.stdin,false,'入力')+output+'</div>':output)+'</div>'+
+   '<p>'+lessonText(l.detail)+'</p>'+
+   '<section class="quiz"><h3>'+icon('question')+'理解度チェック</h3><p>'+lessonText(l.prompt)+'</p>'+
+   '<details><summary>答えを見る'+icon('chev',16)+'</summary><p>'+lessonText(l.answer)+'</p></details></section>'+
+   '<button class="btn primary to-problem" data-do="tab:problem">問題文へ進む'+icon('right',16)+'</button>'
+}
 function problem(){
- $('#tabs').innerHTML='<span class="showSide">'+ib('side','side','問題一覧を開く')+'</span>'+navTab('tab','problem','問題文','file',tab)+navTab('tab','answer','解答・解説','book',tab)+'<span class="grow"></span><span id="star">'+ib('star','bookmark','ブックマーク')+'</span>'
+ $('#tabs').innerHTML='<span class="showSide">'+ib('side','side','問題一覧を開く')+'</span>'+
+   navTab('tab','lesson','基礎知識','book',tab)+navTab('tab','problem','問題文','file',tab)+navTab('tab','answer','解答・解説','bulb',tab)+
+   '<span class="grow"></span><span id="star">'+ib('star','bookmark','ブックマーク')+'</span>'
  star()
- let h='<div class="metadata"><span class="qid">Q'+num(q.id)+'</span><span class="level l'+q.level+'"><i></i>'+levels[q.level]+'</span><span class="topic">'+esc(q.topic)+'</span>'+(isSolved(q.id)?'<span class="done">'+icon('passed',15)+'正解済み</span>':'')+'</div><h1>'+esc(q.title)+'</h1>'
- if(tab==='problem'){
+ let h='<div class="metadata"><span class="qid">Q'+num(q.id)+'</span><span class="level l'+q.level+'"><i></i>'+levels[q.level]+'</span><span class="topic">'+esc(q.topic)+'</span>'+(isSolved(q.id)?'<span class="done">'+icon('passed',15)+'正解済み</span>':'')+'</div><h1>'+esc(tab==='lesson'?q.lesson.title:q.title)+'</h1>'
+ if(tab==='lesson'){
+    h+=lessonPanel(q.lesson)
+ }else if(tab==='problem'){
     h+='<p>'+rich(q.body)+'</p><h3>'+icon('input',18)+'入力</h3>'+block(q.fmt)+'<p>'+rich(q.given)+'</p><h3>'+icon('output',18)+'出力</h3><p>'+rich(q.out)+'</p>'+
     '<div class="examples">'+q.tests.slice(0,2).map(([x,y],i)=>pair(x,y,i+1)).join('')+'</div>'+
     '<details><summary>'+icon('bulb',18)+'ヒントを見る<span class="grow"></span>'+icon('chev',16)+'</summary><p>'+esc(q.hint)+'</p></details>'
  }else{
     h+='<h3>'+icon('code')+'解答例</h3><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','解答例をコピー')+'</div><h3>'+icon('bulb')+'解説</h3><p>'+esc(q.explain)+'</p><h3>'+icon('flask')+'入力例で確認</h3>'+pair(...q.tests[0],1)+'<p class="muted">採点の対象は標準出力です。解答例と違う書き方でも、すべてのテストで出力が一致すれば正解です。</p>'
  }
+ $('article').classList.toggle('lesson',tab==='lesson')
  $('article').innerHTML=h
  $('article').scrollTop=0
+ if(tab==='lesson')CodeMirror.runMode(q.lesson.code,'python',$('.demo pre'))
  if(tab==='answer')CodeMirror.runMode(q.solution,'python',$('.solution pre'))
 }
 
@@ -227,13 +247,21 @@ function renderOutput(){
 }
 function stop(msg){
  if(!job)return
- clearTimeout(job.timer);job.worker?.terminate();job=null
+ job.cancel();job=null
  if(msg){renderOutput();toast(msg)}
 }
-async function start(submit){
+function readCode(editor){
+ // CodeMirror 5 batches contenteditable input for 80 ms. Flush pending text
+ // before running, without interrupting an active IME composition.
+ const input=editor.display.input
+ if(input.composing?.done)input.ensurePolled()
+ else if(!input.composing&&input.readDOMTimeout!=null)input.pollContent()
+ return editor.getValue()
+}
+function start(submit){
  if(job)return
  const custom=!submit&&lower==='custom'
- let code=cm.getValue()
+ const code=readCode(cm)
  if(code.length>40000){toast('コードは 40,000 文字までです');return}
  const cases=custom?[[inputText+(inputText&&!inputText.endsWith('\n')?'\n':''),null]]:q.tests.slice(0,submit?q.tests.length:2).map(([a,b])=>[a+'\n',b])
  const j=job={submit,code,cases,custom,total:cases.length}
@@ -256,23 +284,83 @@ async function start(submit){
    }
    renderOutput()
  }
+ j.cancel=executePython(code,cases,finish)
+}
+// Each run owns a disposable worker. Trying a lesson never touches the submission state.
+function executePython(code,cases,onResult){
+ let worker,timeout,closed=false
+ function cancel(){
+   closed=true
+   clearTimeout(timeout)
+   worker?.terminate()
+ }
+ function finish(rows){
+   if(closed)return
+   cancel()
+   onResult(rows)
+ }
  const failed=()=>finish([{state:'ERR',error:'Python の起動や実行に失敗しました。Chrome または Edge の最新版でこの HTML ファイルを開き直してください。',output:''}])
- try{
-    const url=await runtimeURL()
-    if(job!==j)return
-    const w=j.worker=new Worker(url)
-    j.timer=setTimeout(failed,20000)
-    w.onerror=failed
-    w.onmessage=({data})=>{
-      if(job!==j)return
-      if(data.ready){
-        clearTimeout(j.timer)
-        j.timer=setTimeout(()=>finish([{state:'TLE',error:'実行時間の合計が 3 秒を超えたため、処理を中止しました。ループの終了条件を確認してください。',output:''}]),3000)
-        w.postMessage({code,cases})
-      }else if(data.error){console.error(data.error);failed()}
-      else if(Array.isArray(data.results)&&data.results.length)finish(data.results)
-    }
- }catch(e){console.error(e);failed()}
+ runtimeURL().then(url=>{
+   if(closed)return
+   worker=new Worker(url)
+   timeout=setTimeout(failed,20000)
+   worker.onerror=failed
+   worker.onmessage=({data})=>{
+     if(closed)return
+     if(data.ready){
+       clearTimeout(timeout)
+       timeout=setTimeout(()=>finish([{state:'TLE',error:'実行時間の合計が 3 秒を超えたため、処理を中止しました。ループの終了条件を確認してください。',output:''}]),3000)
+       worker.postMessage({code,cases})
+     }else if(data.error){console.error(data.error);failed()}
+     else if(Array.isArray(data.results)&&data.results.length)finish(data.results)
+   }
+ }).catch(failed)
+ return cancel
+}
+function tryExample(l){
+ dialog('コード例を試す',
+   '<p>コードや入力を変えて試せます。ここでの変更は解答の下書きに影響しません。この画面を閉じると元の例に戻ります。</p>'+
+   '<div id="trialEditor"></div><label class="label" for="trialInput">入力</label>'+
+   '<textarea id="trialInput" spellcheck="false" placeholder="入力がなければ空欄のままで構いません"></textarea>'+
+   '<div class="mfoot"><button class="linkbtn" id="trialReset">'+icon('reset',15)+'元の例に戻す</button><span class="grow"></span>'+
+   '<button class="btn primary" id="trialRun">'+icon('play',15)+'実行する</button></div>'+
+   '<div class="block"><div class="label">実行結果</div><pre id="trialResult" aria-live="polite"></pre></div>','wide trial')
+ const input=$('#trialInput'), out=$('#trialResult'), run=$('#trialRun'), reset=$('#trialReset')
+ const editor=CodeMirror($('#trialEditor'),{
+   value:l.code,mode:'python',theme:'pydeck',lineNumbers:true,lineWrapping:true,indentUnit:4,tabSize:4,
+   inputStyle:'contenteditable',screenReaderLabel:'練習用のコード例',
+   extraKeys:{'Ctrl-Enter':()=>run.click(),'Cmd-Enter':()=>run.click()}
+ })
+ input.value=l.stdin
+ let cancel
+ function idle(){
+   cancel=null
+   run.innerHTML=icon('play',15)+'実行する'
+   reset.disabled=false
+ }
+ reset.onclick=()=>{
+   editor.setValue(l.code)
+   input.value=l.stdin
+   out.textContent=''
+ }
+ run.onclick=()=>{
+   if(cancel){cancel();idle();out.textContent='実行を中止しました';return}
+   const code=readCode(editor)
+   if(code.length>40000){out.textContent='コードは 40,000 文字までです';return}
+   const s=input.value
+   reset.disabled=true
+   run.innerHTML=icon('stop',15)+'中止'
+   out.textContent='コードを実行しています…'
+   cancel=executePython(code,[[s+(s&&!s.endsWith('\n')?'\n':''),null]],([row])=>{
+     idle()
+     out.textContent=(row.output+row.error)||'出力はありません'
+     out.scrollIntoView({block:'nearest'})
+   })
+ }
+ $('#modal').addEventListener('close',()=>{
+   cancel?.()
+   editor.getWrapperElement().remove()
+ },{once:true})
 }
 function refreshZoom(){
  const yes=document.body.classList.contains('zoomed')
@@ -305,7 +393,9 @@ function detail(i){
  CodeMirror.runMode(r.code,'python',$('#modal pre'))
 }
 function help(){
- dialog('PyDeck の使い方','<h4>1　コードを書く</h4><p>問題を選び、main.py に解答を書いてください。最初に表示されたコードは書き換えて構いません。input() などで入力を読み取り、print() で答えだけを出力します。</p>'+
+ dialog('PyDeck の使い方','<h4>1　基礎知識を読んで問題を解く</h4>'+
+ '<p>「基礎知識」でコード例と出力を見比べながら文法を学べます。「例を試す」を押すと、解答の下書きを残したままコード例を書き換えて実行できます。実行結果は提出履歴に残りません。</p>'+
+ '<p>「問題文」で入力と出力の形式を確認し、main.py に解答を書いてください。最初に表示されたコードは書き換えて構いません。input() などで入力を読み取り、print() で答えだけを出力します。</p>'+
  '<h4>2　動作を試して提出する</h4><p>「テスト実行」を押すと、2 つの入力例でコードを試せます。自分で値を指定するには「カスタム入力」を開いてください。どちらも Ctrl + Enter で実行できます。</p>'+
  '<p>「提出する」を押すと、入力例に加えてほかの入力でも採点し、結果を提出履歴に保存します。採点では標準出力の末尾の改行を 1 つだけ取り除き、残りが期待する出力と完全に一致するかを調べます。指定の文法を使ったかどうかは採点しません。</p>'+
  '<h4>3　判定結果を確認する</h4><p>AC は正解、WA は出力の不一致、CE は構文エラー、RE は実行時エラーです。すべてのテストの実行時間が合計 3 秒を超えると TLE、1 回のテストで出力が 16,384 文字を超えると OLE になります。</p>'+
@@ -359,7 +449,12 @@ document.addEventListener('click',async e=>{
  case 'open':
     if($('#modal').open&&!filtered().some(p=>p.id===+arg)){filter='all';chapterFilter=0;search='';$('#search').value=''}
     closeDialog();openProblem(+arg);break
- case 'tab':tab=arg;problem();if(mobile.matches)$('#problem').scrollIntoView();break
+ case 'tab':
+   tab=arg;problem()
+   $('#tabs .active').focus({preventScroll:true})
+   if(mobile.matches)$('#problem').scrollIntoView()
+   break
+ case 'try':tryExample(q.lesson);break
  case 'low':lower=arg;compact=false;renderOutput();break
  case 'compact':compact=!compact;renderOutput();break
  case 'sample':inputText=q.tests[+arg][0];$('#custom').value=inputText;break

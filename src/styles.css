@@ -272,6 +272,51 @@ select{width:100%;padding:0 10px;background:white}
 
 
 article code{display:inline-block;max-width:100%;vertical-align:baseline;overflow-wrap:anywhere}
+#problem{container-type:inline-size}
+#tabs .tab{gap:6px}
+@container (max-width:450px){
+ #tabs{gap:12px;padding:0 12px}
+ #tabs .tab{font-size:13px;gap:5px}
+ #tabs .iconbtn{width:27px}
+}
+@container (max-width:395px){
+ #tabs{gap:10px;padding:0 9px}
+ #tabs .tab svg{display:none}
+}
+@container (max-width:305px){
+ #tabs{gap:6px;padding:0 5px}
+ #tabs .tab{font-size:12px!important}
+}
+.lesson h1{font-size:clamp(21px,5cqi,26px);overflow-wrap:anywhere}
+.keypoint{background:#f5f4ff;border-left:3px solid #786af0;border-radius:0 9px 9px 0;padding:12px 16px;margin:14px 0}
+.lesson .keypoint h3{margin:0 0 4px;font-size:14px;color:#5144c5}
+.keypoint p{color:#353655}
+.keypoint code{background:#eae7ff}
+.lesson h3{margin-top:18px}
+.lesson .try{color:var(--p);font-size:13px;gap:5px;padding:4px 10px;background:var(--tint);border-radius:6px}
+.lesson .try:hover{background:#e1dcff}
+.demo{padding:14px 34px 14px 16px;border-radius:9px 9px 0 0}
+.demo pre{line-height:1.64}
+.sample-output{background:var(--soft);border-radius:0 0 9px 9px;margin-bottom:13px}
+.sample-output .pair{gap:0}
+.sample-output .pair .block+.block{border-left:1px solid var(--line);border-radius:0 0 9px 0}
+.sample-output .block{padding:10px 16px}
+.sample-output .label{margin-bottom:3px}
+@container (max-width:410px){
+ .sample-output .pair{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+ .sample-output .block{padding:10px 12px}
+ .demo pre{font-size:13px}
+}
+.quiz{border-top:1px solid var(--line);margin-top:18px}
+.quiz details{margin-top:9px}
+.quiz summary{color:var(--p);justify-content:space-between;padding:10px 14px}
+.quiz summary svg:first-child{color:inherit;flex-shrink:0}
+.to-problem{width:100%;margin-top:18px}
+#trialEditor{border-radius:9px;overflow:hidden;margin:14px 0;height:clamp(130px,31dvh,320px)}
+#trialEditor .CodeMirror{font-size:14px;padding:7px 0}
+#trialInput{width:100%;resize:vertical;min-height:54px;border:1px solid #d7ddec;border-radius:8px;padding:9px 12px;font:14px/1.55 var(--mono)}
+.trial .mfoot{margin:12px 0 16px}
+#trialResult{min-height:24px;max-height:22dvh;overflow:auto}
 .pair pre:empty:before{content:"（空行）";font-size:13px;color:var(--muted)}
 @media(min-width:1311px) and (max-width:1420px){.brand span{font-size:12px;margin-left:6px;padding-left:14px}}
 @media(min-width:800px) and (max-height:650px){#console{min-height:150px}.empty svg{display:none}.empty{min-height:75px}#actions{min-height:54px;padding:6px 14px}}

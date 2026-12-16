@@ -1,7 +1,9 @@
 """Run with python -B tests/check.py from the project root."""
-import io, sys, contextlib, pathlib, collections
+import io, sys, contextlib, pathlib, collections, json
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'src'))
 from questions import bank
+from lessons import read_lessons
+from runner import judge
 assert len(set(q["title"] for q in bank))==len(bank)
 print(collections.Counter(q["ch"] for q in bank))
 errors=[]
@@ -24,3 +26,14 @@ for q in bank:
 for error in errors: print(error)
 print(len(bank),'problems',sum(len(q['tests']) for q in bank),'cases',len(errors),'errors')
 assert not errors
+lessons=read_lessons()
+assert set(lessons)=={q['id'] for q in bank}
+assert len({l['title'] for l in lessons.values()})==len(bank)
+for q in bank:
+    lesson=lessons[q['id']]
+    assert lesson['code'].strip()!=q['solution'].strip()
+    stdin=lesson['stdin']
+    cases=[[stdin+'\n' if stdin else '',lesson['output']]]
+    row=json.loads(judge(lesson['code'],json.dumps(cases)))[0]
+    assert row['state']=='AC',(q['id'],row)
+print(len(lessons),'lesson examples passed')

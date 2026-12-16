@@ -2,6 +2,7 @@
 import base64, gzip, json, tarfile, hashlib, html, runpy
 from pathlib import Path
 from questions import bank,chapters,official
+from lessons import read_lessons
 src=Path(__file__).resolve().parent
 root=src.parent
 out=root/'dist'
@@ -26,8 +27,12 @@ def make_worker():
     w=w.replace('__PYODIDE__','\n'.join(py(name).decode() for name in ['pyodide.asm.js','pyodide.js']))
     return b64(gzip.compress(w.encode(),compresslevel=3,mtime=0))
 def build():
+    lessons=read_lessons()
+    if set(lessons)!={q['id'] for q in bank}:
+        raise ValueError('Each question must have exactly one lesson')
     for q in bank:
         assert len(q['tests'])>=5
+        q['lesson']=lessons[q['id']]
     info='Pyodide 0.27.7 — https://github.com/pyodide/pyodide/tree/0.27.7\n'+read(vendor/'Pyodide-LICENSE.txt')+'\nCPython 3.12.7 — https://github.com/python/cpython/tree/v3.12.7\n'+read(vendor/'Python-LICENSE.txt')+'\nCodeMirror 5.65.18 — https://codemirror.net/5/\n'+cm('LICENSE').decode()
     editor='\n'.join(cm(f).decode() for f in ['lib/codemirror.js','mode/python/python.js','addon/selection/active-line.js','addon/edit/matchbrackets.js','addon/edit/closebrackets.js','addon/runmode/runmode.js'])
     page=read(src/'index.html')

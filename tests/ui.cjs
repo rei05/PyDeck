@@ -20,12 +20,37 @@ const shots=process.env.SHOTS
   }
   await page.goto(pathToFileURL(path.resolve('dist/PyDeck.html')).href)
   assert.equal(await page.locator('#list .row').count(),100)
+  assert.deepEqual(await page.locator('#tabs .tab').allTextContents(),['基礎知識','問題文','解答・解説'])
+  assert.equal(await page.evaluate(()=>tab),'lesson')
+  await page.locator('.quiz summary').click()
+  assert.ok(await page.locator('.quiz details p').isVisible())
+  await page.locator('.to-problem').click()
+  assert.equal(await page.evaluate(()=>tab),'problem')
   await page.locator('#editor .CodeMirror-lines').click()
   await page.keyboard.press('Control+End')
   await page.keyboard.insertText('print(f"Hello, {name}!")')
-  console.log('typed',await page.evaluate(()=>cm.getValue()))
   await run('run','AC')
+  assert.ok(await page.evaluate(()=>result.code.endsWith('print(f"Hello, {name}!")')))
   assert.equal(await page.evaluate(()=>state.history.length),0)
+  const snapshot=()=>page.evaluate(()=>JSON.stringify([state,cm.getValue(),result]))
+  const original=await snapshot()
+  await click('tab:lesson')
+  await click('try')
+  await page.fill('#trialInput','Osaka')
+  await page.locator('#trialRun').click()
+  await page.waitForFunction(()=>document.querySelector('#trialResult').textContent==='行き先はOsakaです。\n')
+  const exampleCode=s=>page.evaluate(s=>document.querySelector('#trialEditor .CodeMirror').CodeMirror.setValue(s),s)
+  await exampleCode('print("edited")')
+  await page.locator('#trialRun').click()
+  await page.waitForFunction(()=>document.querySelector('#trialResult').textContent==='edited\n')
+  await page.locator('#trialReset').click()
+  assert.equal(await page.locator('#trialInput').inputValue(),'Kyoto')
+  assert.ok(await page.evaluate(()=>document.querySelector('#trialEditor .CodeMirror').CodeMirror.getValue()===q.lesson.code))
+  await exampleCode('while True: pass')
+  await page.locator('#trialRun').click()
+  await click('close')
+  await click('tab:problem')
+  assert.equal(await snapshot(),original)
   await run('submit','AC')
   await shot('success')
   assert.equal(await page.evaluate(()=>state.solved.length),1)
@@ -33,6 +58,7 @@ const shots=process.env.SHOTS
   await click('tab:answer')
   assert.equal(await page.locator('.solution pre').textContent(),await page.evaluate(()=>q.solution))
   await page.reload()
+  assert.equal(await page.evaluate(()=>tab),'problem')
   assert.equal(await page.evaluate(()=>starred(1)&&cm.getValue().includes('print')&&isSolved(1)),true)
   await click('open:2')
   await code('s=input()\nprint(s*2)\nprint(int(s)*2 if s != "0" else 1)')
@@ -86,9 +112,32 @@ const shots=process.env.SHOTS
   await page.setViewportSize({width:390,height:844})
   await click('side')
   await page.fill('#search','Q100');await click('open:100')
+  assert.equal(await page.evaluate(()=>tab),'lesson')
+  await page.locator('.to-problem').click()
+  assert.ok(await page.locator('.examples').isVisible())
   await page.evaluate(()=>cm.setValue(q.solution))
   await run('submit','AC')
   assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+  for(const width of [320,820,1110,1440]){
+    await page.setViewportSize({width,height:830})
+    const broken=await page.evaluate(()=>{
+      const failed=[]
+      for(q of BANK){
+        tab='lesson'
+        problem()
+        const el=document.querySelector('article')
+        const bar=document.querySelector('#tabs')
+        if(el.querySelector('h1').textContent!==q.lesson.title ||
+           el.querySelector('.demo pre').textContent!==q.lesson.code ||
+           [...el.querySelectorAll('.sample-output pre')].at(-1)?.textContent!==q.lesson.output ||
+           !el.querySelector('.quiz details p').textContent ||
+           el.scrollWidth>el.clientWidth+1 || bar.scrollWidth>bar.clientWidth+1 ||
+           document.body.scrollWidth>innerWidth)failed.push(q.id)
+      }
+      return failed
+    })
+    assert.deepEqual(broken,[], 'Lesson layout at '+width+'px')
+  }
   assert.deepEqual(errors,[])
   console.log('UI passed')
  }finally{await b.close()}
