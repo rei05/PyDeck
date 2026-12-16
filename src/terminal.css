@@ -1,0 +1,65 @@
+/* The two ways to answer share one problem and progress record. */
+#modeSwitch{display:flex;border-radius:9px;background:#f2f4fa;margin:14px 20px 0;padding:4px;gap:4px;flex:none}
+#modeSwitch button{height:32px;font-size:13px;flex:1;color:#65718a;border-radius:6px}
+#modeSwitch [aria-pressed=true]{color:var(--p);background:#fff;box-shadow:0 1px 4px #2337691a}
+.row>svg{flex:none}
+.lab-files{display:grid;gap:10px;min-width:0}
+.lab-example{padding:14px 16px}
+.lab-files pre,.lab-example pre{font-size:13.5px}
+article.lesson .lab-example+p{margin-top:12px}
+#modeSwitch+article details{margin-top:12px}
+#right.in-lab :is(#coding,#console),#right:not(.in-lab) #terminal,#terminal [hidden]{display:none}
+#terminal{display:flex;flex:1;flex-direction:column;gap:var(--gap);min-height:0;scroll-margin-top:68px}
+.term-window{background:var(--navy);color:#f3f6ff;flex:1;border:0}
+.term-window button{color:#cfdaef}
+.term-window button:hover{color:white;background:#3b435d}
+.term-title,.term-keys,.term-footer,.term-progress,.command,.term-score li{display:flex;align-items:center;gap:8px}
+.term-title{font-size:14px;font-weight:600}
+.term-title svg,#prompt{color:#63ddc1}
+#termStatus{font-size:12px;color:#b6c3de;margin-right:6px}
+.term-screen{overflow:auto;min-height:0;flex:1;padding:16px 20px 6px;cursor:text}
+.term-note{font-size:13px;color:#afbdd8;line-height:1.7;margin-bottom:8px}
+#termLog,.command input,#prompt{font:15px/1.65 var(--mono)}
+#termLog .typed{color:#80e5cf}
+#termLog .error{color:#ffabb6}
+#candidates:not(:empty){display:flex;flex-wrap:wrap;overflow:auto;max-height:85px;padding:6px 16px;gap:6px}
+#candidates button{font:14px var(--mono);white-space:normal;overflow-wrap:anywhere;background:#364360;padding:5px 8px;border-radius:5px}
+.command{border:1px solid #475371;background:#232c42;min-height:46px;margin:8px 14px 0;padding:6px 8px 6px 12px;border-radius:8px}
+.command:focus-within{border-color:#9f94ff;box-shadow:0 0 0 2px #7563ef42}
+#prompt{flex:none;white-space:nowrap;font-weight:600;max-width:35%;overflow:hidden;text-overflow:ellipsis}
+.command input{min-width:0;flex:1;border:0;outline:0;color:white;background:transparent;padding:0;caret-color:#7ff6d8}
+.command input::placeholder{font-size:13px;color:#a5b1cb}
+.command button,.term-keys button{font-size:12px;padding:5px 8px;border-radius:5px}
+.command button{background:#464f6b;color:white}
+.term-keys{padding:6px 12px 9px;gap:3px}
+.term-progress{font-size:15px;font-weight:700}
+.term-progress svg,#stepCount,#termResult button{color:var(--p)}
+#stepCount{font:600 13px var(--mono)}
+.term-score{padding:17px 20px 0;flex:none;max-height:47%;overflow:auto}
+.term-score ol{list-style:none;padding:0;margin:10px 0 13px;display:grid;gap:6px}
+.term-score li{font-size:13.5px;line-height:1.65;color:#5c6781;overflow-wrap:anywhere}
+.term-score li::before{content:"";width:15px;height:15px;border:1px solid #bfc9dc;flex:none;border-radius:50%}
+.term-score li.met{color:#117956}
+.term-score li.met::before{content:"✓";font-size:11px;font-weight:bold;text-align:center;line-height:15px;background:#13855f;border-color:#13855f;color:white}
+.term-score li.current{color:var(--ink);font-weight:600}
+.term-score li.current::before{background:var(--p);box-shadow:inset 0 0 0 3px white;border-color:var(--p)}
+.term-footer{padding:12px 0;border-top:1px solid var(--line);justify-content:space-between}
+#termResult{font-size:13px;color:#52607a}
+@container (max-width:450px){
+ .term-keys button span{display:none}
+ .term-keys button{min-width:32px;background:#2c354b}
+ .term-keys{gap:6px;padding-top:9px}
+ .term-score{padding:12px 14px 0}
+ .term-score li{font-size:13px}
+ .term-score .btn{padding:0 12px}
+ .term-title{font-size:13px;gap:4px}
+ .term-screen{padding:14px}
+ .command{margin:6px 10px 0}
+ #termLog{font-size:14px}
+}
+@media(max-height:620px){
+ .term-score{padding-top:8px}
+ .term-score ol{gap:2px;margin:6px 0}
+ .term-footer{padding:6px 0}
+ .term-screen{padding-top:6px}
+}

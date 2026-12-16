@@ -49,7 +49,7 @@ let folded=new Set(),sideWidth=matchMedia('(max-width:1100px)'),mobile=matchMedi
 let counts=()=>state.solved.length, isSolved=id=>state.solved.includes(id), starred=id=>state.stars.includes(id)
 const levels=['','入門','基本','応用']
 const labels={AC:'正解',WA:'不正解',TLE:'実行時間超過',RE:'実行時エラー',CE:'構文エラー',OLE:'出力上限超過',RUN:'実行完了',ERR:'実行環境エラー'}
-const filterNames={all:'すべて',new:'未提出',retry:'要復習',solved:'正解済み',star:'ブックマーク'}
+const filterNames={all:'すべて',new:'未提出',retry:'要復習',solved:'正解済み',star:'ブックマーク',lab:'操作演習'}
 function status(id){return state.recent[id]||''}
 function updateSave(){
   if($('#save'))$('#save').innerHTML=icon('cloud',16)+(saved?'自動保存':'保存できません')
@@ -97,8 +97,8 @@ function progress(){
 function filtered(){
  return BANK.filter(p=>
   (!chapterFilter||p.ch===chapterFilter)&&
-  (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.explain,p.lesson.title,p.lesson.points,p.lesson.basics,p.lesson.detail].join(' ').toLowerCase().includes(search))&&
-  ({all:true,new:!status(p.id),retry:status(p.id)&&status(p.id)!=='AC',solved:isSolved(p.id),star:starred(p.id)})[filter])
+  (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.explain,p.lesson.title,p.lesson.points,p.lesson.basics,p.lesson.detail,p.lab&&('操作演習 '+labName(p.lab)+' '+p.lab.title+' '+p.lab.topic+' '+p.lab.task)].join(' ').toLowerCase().includes(search))&&
+  ({all:true,new:!status(p.id),retry:status(p.id)&&status(p.id)!=='AC',solved:isSolved(p.id),star:starred(p.id),lab:!!p.lab})[filter])
 }
 function list(reveal=false){
  const arr=filtered(), has=filter!=='all'||chapterFilter
@@ -114,16 +114,17 @@ function list(reveal=false){
     html+='<button class="chapter" data-do="ch:'+k+'" aria-expanded="'+!collapsed+'">'+icon(collapsed?'right':'chev',15)+'<span>第'+k+'章</span><b>'+title+'</b><small>'+qs.filter(p=>isSolved(p.id)).length+'/'+qs.length+'</small></button>'
     if(!collapsed)for(let p of qs){
       const mark=status(p.id)
-      html+='<button data-do="open:'+p.id+'" title="'+p.title+'" class="row '+(q.id===p.id?'selected':'')+'"><span class="mark '+(mark?'filled '+mark:'')+'">'+(mark?icon(mark==='AC'?'check':'x',12):'')+'</span><span class="num">'+num(p.id)+'</span><span class="rtitle">'+p.title+'</span>'+(starred(p.id)?icon('bookmark',13):'')+'</button>'
+      const name=p.lab?.title||p.title
+      html+='<button data-do="open:'+p.id+'" title="'+esc(p.lab?labName(p.lab)+'　'+name:name)+'" class="row '+(q.id===p.id?'selected':'')+'"><span class="mark '+(mark?'filled '+mark:'')+'">'+(mark?icon(mark==='AC'?'check':'x',12):'')+'</span><span class="num">'+num(p.id)+'</span><span class="rtitle">'+esc(name)+'</span>'+(p.lab?icon('terminal',15):'')+(starred(p.id)?icon('bookmark',13):'')+'</button>'
     }
  }
  $('#list').innerHTML=html||'<div class="none">該当する問題はありません<button data-do="clear">絞り込みを解除</button></div>'
  if(reveal)$('#list .selected')?.scrollIntoView({block:'nearest'})
 }
-function openProblem(id,reveal=true){
+function openProblem(id,reveal=true,preferLab=true){
+ terminal?.dispose();terminal=null
  if(job){stop()}
  q=BANK[id-1];state.last=id
- document.title='Q'+num(id)+' '+q.title+' | PyDeck'
  folded.delete(String(q.ch))
  tab=state.drafts[id]!=null||status(id)?'problem':'lesson'
  lower='result';result=null;inputText='';selected=0;compact=false
@@ -134,6 +135,7 @@ function openProblem(id,reveal=true){
  cm.setOption('lineWrapping',state.wrap)
  $('#editor').style.fontSize=state.font+'px'
  cm.setCursor(cm.lastLine(),0);cm.refresh()
+ setLabMode(preferLab&&!!q.lab)
  updateSave();progress();list(reveal||id>1);problem();renderOutput();persist()
  if(mobile.matches&&reveal)window.scrollTo(0,0)
 }
@@ -165,8 +167,12 @@ function problem(){
    navTab('tab','lesson','基礎知識','book',tab)+navTab('tab','problem','問題文','file',tab)+navTab('tab','answer','解答・解説','bulb',tab)+
    '<span class="grow"></span><span id="star">'+ib('star','bookmark','ブックマーク')+'</span>'
  star()
- let h='<div class="metadata"><span class="qid">Q'+num(q.id)+'</span><span class="level l'+q.level+'"><i></i>'+levels[q.level]+'</span><span class="topic">'+esc(q.topic)+'</span>'+(isSolved(q.id)?'<span class="done">'+icon('passed',15)+'正解済み</span>':'')+'</div><h1>'+esc(tab==='lesson'?q.lesson.title:q.title)+'</h1>'
- if(tab==='lesson'){
+ const current=labMode?q.lab:q
+ document.title='Q'+num(q.id)+' '+current.title+' | PyDeck'
+ let h='<div class="metadata"><span class="qid">Q'+num(q.id)+'</span><span class="level l'+q.level+'"><i></i>'+levels[q.level]+'</span><span class="topic">'+esc(current.topic)+'</span>'+(isSolved(q.id)?'<span class="done">'+icon('passed',15)+'正解済み</span>':'')+'</div><h1>'+esc(!labMode&&tab==='lesson'?q.lesson.title:current.title)+'</h1>'
+ if(labMode){
+    h+=labArticle(q.lab)
+ }else if(tab==='lesson'){
     h+=lessonPanel(q.lesson)
  }else if(tab==='problem'){
     h+='<p>'+rich(q.body)+'</p><h3>'+icon('input',18)+'入力</h3>'+block(q.fmt)+'<p>'+rich(q.given)+'</p><h3>'+icon('output',18)+'出力</h3><p>'+rich(q.out)+'</p>'+
@@ -178,8 +184,8 @@ function problem(){
  $('article').classList.toggle('lesson',tab==='lesson')
  $('article').innerHTML=h
  $('article').scrollTop=0
- if(tab==='lesson')CodeMirror.runMode(q.lesson.code,'python',$('.demo pre'))
- if(tab==='answer')CodeMirror.runMode(q.solution,'python',$('.solution pre'))
+ if(!labMode&&tab==='lesson')CodeMirror.runMode(q.lesson.code,'python',$('.demo pre'))
+ if(!labMode&&tab==='answer')CodeMirror.runMode(q.solution,'python',$('.solution pre'))
 }
 
 function markStale(){
@@ -258,8 +264,17 @@ function readCode(editor){
  else if(!input.composing&&input.readDOMTimeout!=null)input.pollContent()
  return editor.getValue()
 }
+function saveSubmission(record){
+ const {id,verdict}=record
+ state.history.unshift(record)
+ state.history=state.history.slice(0,150)
+ state.recent[id]=verdict
+ if(verdict==='AC'&&!isSolved(id))state.solved.push(id)
+ persist();progress();list()
+ if(verdict==='AC'&&!$('.done'))$('.metadata').insertAdjacentHTML('beforeend','<span class="done">'+icon('passed',15)+'正解済み</span>')
+}
 function start(submit){
- if(job)return
+ if(job||labMode)return
  const custom=!submit&&lower==='custom'
  const code=readCode(cm)
  if(code.length>40000){toast('コードは 40,000 文字までです');return}
@@ -275,12 +290,7 @@ function start(submit){
    const verdict=rows[selected].state
    result={submit,custom,cases,code,total:cases.length,rows,verdict}
    if(submit&&verdict!=='ERR'){
-     state.history.unshift({id:q.id,code,verdict,ts:Date.now(),ok:rows.filter(x=>x.state==='AC').length,total:cases.length})
-     state.history=state.history.slice(0,150)
-     state.recent[q.id]=verdict
-     if(verdict==='AC'&&!isSolved(q.id))state.solved.push(q.id)
-     persist();progress();list()
-     if(verdict==='AC'&&!$('.done'))$('.metadata').insertAdjacentHTML('beforeend','<span class="done">'+icon('passed',15)+'正解済み</span>')
+     saveSubmission({id:q.id,code,verdict,ts:Date.now(),ok:rows.filter(x=>x.state==='AC').length,total:cases.length})
    }
    renderOutput()
  }
@@ -367,6 +377,12 @@ function refreshZoom(){
  $('.zoom').innerHTML=icon(yes?'shrink':'expand')
  $('.zoom').title=yes?'拡大を終了':'エディターを拡大'
  $('.zoom').setAttribute('aria-label',$('.zoom').title)
+ const b=$('[data-do="term-zoom"]')
+ if(b){
+   b.innerHTML=icon(yes?'shrink':'expand')
+   b.title=yes?'拡大を終了':'端末を拡大'
+   b.setAttribute('aria-label',b.title)
+ }
 }
 function dialog(title,content,size=''){
  let m=$('#modal')
@@ -376,7 +392,7 @@ function dialog(title,content,size=''){
 }
 function closeDialog(){ $('#modal').close() }
 function showFilter(){
- dialog('問題を絞り込む','<h4>学習状況</h4><div class="filters">'+Object.entries(filterNames).map(([k,t])=>'<button data-do="f:'+k+'" class="btn '+(filter===k?'on':'')+'">'+t+'</button>').join('')+'</div><h4>出題範囲</h4><select id="ch"><option value="0">すべての章</option>'+Object.entries(CHAPTERS).map(([k,t])=>'<option value="'+k+'" '+(chapterFilter==k?'selected':'')+'>第'+k+'章　'+t+'</option>').join('')+'</select><div class="mfoot"><button data-do="clear">すべて解除</button><span class="grow"></span><button class="btn primary" data-do="apply">適用する</button></div>')
+ dialog('問題を絞り込む','<h4>表示する問題</h4><div class="filters">'+Object.entries(filterNames).map(([k,t])=>'<button data-do="f:'+k+'" class="btn '+(filter===k?'on':'')+'">'+t+'</button>').join('')+'</div><h4>出題範囲</h4><select id="ch"><option value="0">すべての章</option>'+Object.entries(CHAPTERS).map(([k,t])=>'<option value="'+k+'" '+(chapterFilter==k?'selected':'')+'>第'+k+'章　'+t+'</option>').join('')+'</select><div class="mfoot"><button data-do="clear">すべて解除</button><span class="grow"></span><button class="btn primary" data-do="apply">適用する</button></div>')
 }
 function stats(){
  dialog('学習記録','<div class="stats"><div>正解した問題<strong>'+counts()+' <small>/ 100</small></strong></div><div>要復習<strong>'+BANK.filter(p=>status(p.id)&&status(p.id)!=='AC').length+' <small>問</small></strong></div><div>未提出<strong>'+(100-Object.keys(state.recent).length)+' <small>問</small></strong></div></div><h4>章ごとの進捗</h4>'+Object.entries(CHAPTERS).map(([id,name])=>{
@@ -385,22 +401,29 @@ function stats(){
  }).join('')+'<p class="muted">一度でも正解した問題は正解数に含まれます。その後の提出で間違えると、再び正解するまで「要復習」にも表示されます。章名を選ぶと、その章の問題を開けます。</p>','wide')
 }
 function history(){
- dialog('提出履歴','<p class="muted">提出したコードと判定結果を新しい順に最大 150 件保存します。「テスト実行」の結果は履歴に残りません。</p>'+(state.history.length?state.history.map((r,i)=>'<button class="submission" data-do="detail:'+i+'">'+badge(r.verdict)+'<div><b>Q'+num(r.id)+'　'+esc(BANK[r.id-1].title)+'</b><small>'+new Date(r.ts).toLocaleString('ja-JP')+'　'+r.ok+' / '+r.total+' 件成功</small></div>'+icon('right',16)+'</button>').join(''):'<div class="empty">'+illustration+'<b>まだ提出したコードはありません</b>「提出する」を押すと、ここに履歴が表示されます。</div>'),'wide')
+ dialog('提出履歴','<p class="muted">提出したコードや端末の操作と判定結果を新しい順に最大 150 件保存します。「テスト実行」の結果は履歴に残りません。</p>'+(state.history.length?state.history.map((r,i)=>'<button class="submission" data-do="detail:'+i+'">'+badge(r.verdict)+'<div><b>Q'+num(r.id)+'　'+esc(recordTitle(r))+'</b><small>'+new Date(r.ts).toLocaleString('ja-JP')+'　'+(r.kind==='lab'?'操作演習':'コード演習')+'　'+r.ok+' / '+r.total+' 件成功</small></div>'+icon('right',16)+'</button>').join(''):'<div class="empty">'+illustration+'<b>まだ提出はありません</b>「提出する」を押すと、ここに履歴が表示されます。</div>'),'wide')
+}
+function recordTitle(r){
+ const item=BANK[r.id-1]
+ return r.kind==='lab'&&item.lab?item.lab.title:item.title
 }
 function detail(i){
  const r=state.history[i]
- dialog('Q'+num(r.id)+'　'+esc(BANK[r.id-1].title),'<div class="verdict">'+badge(r.verdict)+labels[r.verdict]+'　'+r.ok+'/'+r.total+' 件成功</div><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','提出コードをコピー')+'</div><div class="mfoot"><button data-do="history">'+icon('left',15)+'履歴へ</button><div class="grow"></div><button class="btn primary" data-do="open:'+r.id+'">問題を開く</button></div>','wide')
- CodeMirror.runMode(r.code,'python',$('#modal pre'))
+ dialog('Q'+num(r.id)+'　'+esc(recordTitle(r)),'<div class="verdict">'+badge(r.verdict)+labels[r.verdict]+'　'+r.ok+'/'+r.total+' 件成功</div><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy',r.kind==='lab'?'操作履歴をコピー':'提出コードをコピー')+'</div><div class="mfoot"><button data-do="history">'+icon('left',15)+'履歴へ</button><div class="grow"></div><button class="btn primary" data-do="open:'+r.id+'" data-mode="'+(r.kind==='lab'?'lab':'code')+'">問題を開く</button></div>','wide')
+ if(r.kind==='lab')$('#modal pre').textContent=r.code||'操作なし'
+ else CodeMirror.runMode(r.code,'python',$('#modal pre'))
 }
 function help(){
  dialog('PyDeck の使い方','<h4>1　基礎知識を読んで問題を解く</h4>'+
  '<p>「基礎知識」でコード例と出力を見比べながら文法を学べます。「例を試す」を押すと、解答の下書きを残したままコード例を書き換えて実行できます。実行結果は提出履歴に残りません。</p>'+
- '<p>「問題文」で入力と出力の形式を確認し、main.py に解答を書いてください。最初に表示されたコードは書き換えて構いません。input() などで入力を読み取り、print() で答えだけを出力します。</p>'+
- '<h4>2　動作を試して提出する</h4><p>「テスト実行」を押すと、2 つの入力例でコードを試せます。自分で値を指定するには「カスタム入力」を開いてください。どちらも Ctrl + Enter で実行できます。</p>'+
+ '<p>端末の印が付いた 11 問では「操作演習」が開きます。端末に 1 行ずつ入力し、操作の確認欄にチェックが付いたら提出してください。仮想環境と pip の操作はブラウザー内で再現します。パソコンの設定やファイルには影響しません。問題を移ると端末は初期状態に戻ります。</p>'+
+ '<p>操作で解ける問題を探すには、問題一覧の絞り込みで「操作演習」を選んでください。「コード演習」に切り替えると、同じ分野の入出力問題にも挑戦できます。どちらで正解しても 1 問として数えます。</p>'+
+ '<p>コードを書く問題では「問題文」で入出力の形式を確認し、main.py に解答を書いてください。最初に表示されたコードは書き換えて構いません。input() などで入力を読み取り、print() で答えだけを出力します。</p>'+
+ '<h4>2　コードを試して提出する</h4><p>コード演習では「テスト実行」を押すと、2 つの入力例でコードを試せます。自分で値を指定するには「カスタム入力」を開いてください。どちらも Ctrl + Enter で実行できます。</p>'+
  '<p>「提出する」を押すと、入力例に加えてほかの入力でも採点し、結果を提出履歴に保存します。採点では標準出力の末尾の改行を 1 つだけ取り除き、残りが期待する出力と完全に一致するかを調べます。指定の文法を使ったかどうかは採点しません。</p>'+
  '<h4>3　判定結果を確認する</h4><p>AC は正解、WA は出力の不一致、CE は構文エラー、RE は実行時エラーです。すべてのテストの実行時間が合計 3 秒を超えると TLE、1 回のテストで出力が 16,384 文字を超えると OLE になります。</p>'+
  '<p>原因が分からないときは「解答・解説」を開き、自分のコードと解答例を比べてみましょう。</p>'+
- '<h4>試験との対応</h4><p>PyDeck は Python 3 エンジニア認定基礎試験の出題比率に合わせて、全 100 問を各章に配分した非公式のオリジナル教材です。第 13 章からの出題はありません。本試験は選択式で、PyDeck ではすべての問題にコードを書いて答えます。</p>'+
+ '<h4>試験との対応</h4><p>PyDeck は Python 3 エンジニア認定基礎試験の出題比率に合わせて、全 100 問を各章に配分した非公式のオリジナル教材です。第 13 章からの出題はありません。本試験は選択式です。PyDeck ではコードを書いたり、端末を操作したりして練習できます。</p>'+
  '<p><a href="https://pythonic-exam.com/exam/basic" target="_blank" rel="noopener noreferrer">公式の試験範囲 '+icon('link',14)+'</a>　<a href="https://docs.python.org/ja/3/tutorial/index.html" target="_blank" rel="noopener noreferrer">Python チュートリアル '+icon('link',14)+'</a></p>'+
  '<h4>実行環境と学習データ</h4><p>Pyodide を使ってブラウザー上で Python 3.12.7 を実行します。外部パッケージの追加やインターネット接続が必要な処理には対応していません。内容を理解しているコードだけを実行してください。</p>'+
  '<p>提出履歴と下書きはこのブラウザーに保存されます。PyDeck の HTML ファイルを移動する前に「設定」を開き、「書き出す」で学習データを保存してください。</p><button class="linkbtn" data-do="licenses">使用しているライブラリとライセンス</button>','wide')
@@ -443,12 +466,33 @@ document.addEventListener('click',async e=>{
  const [act,arg]=btn.dataset.do.split(':')
  switch(act){
  case 'close':closeDialog();break
- case 'exercise':tab='problem';problem();cm.focus();break
+ case 'exercise':tab='problem';problem();if(labMode)terminal.input.focus();else cm.focus();break
+ case 'mode':
+   if(labMode!==(arg==='lab')&&!job){setLabMode(arg==='lab');problem()}
+   else if(job)toast('実行を中止してから切り替えてください')
+   break
+ case 'focus-terminal':
+   if(mobile.matches)$('#terminal').scrollIntoView({block:'start'})
+   terminal.input.focus({preventScroll:true})
+   break
+ case 'term-submit':terminal.submit();break
+ case 'term-zoom':document.body.classList.toggle('zoomed');refreshZoom();terminal.input.focus();break
+ case 'term-reset':
+   if(!terminal.transcript||terminal.failed||confirm('この問題の端末を初期状態に戻しますか？ 提出履歴は残ります。')){
+     terminal.dispose();terminal=new PracticeTerminal(q);refreshZoom();terminal.input.focus()
+   }
+   break
  case 'side':if(sideWidth.matches)document.body.classList.toggle('drawer');else document.body.classList.toggle('hiddenSide');list(true);break
  case 'ch':if(search)break;folded.has(arg)?folded.delete(arg):folded.add(arg);list();break
  case 'open':
     if($('#modal').open&&!filtered().some(p=>p.id===+arg)){filter='all';chapterFilter=0;search='';$('#search').value=''}
-    closeDialog();openProblem(+arg);break
+    closeDialog()
+    if(q.id===+arg&&terminal){
+      document.body.classList.remove('drawer')
+      if(btn.dataset.mode){setLabMode(btn.dataset.mode==='lab');tab='problem';problem()}
+      if(mobile.matches)window.scrollTo(0,0)
+    }else openProblem(+arg,true,btn.dataset.mode!=='code')
+    break
  case 'tab':
    tab=arg;problem()
    $('#tabs .active').focus({preventScroll:true})

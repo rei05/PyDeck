@@ -114,6 +114,7 @@ const shots=process.env.SHOTS
   await page.fill('#search','Q100');await click('open:100')
   assert.equal(await page.evaluate(()=>tab),'lesson')
   await page.locator('.to-problem').click()
+  await click('mode:code')
   assert.ok(await page.locator('.examples').isVisible())
   await page.evaluate(()=>cm.setValue(q.solution))
   await run('submit','AC')

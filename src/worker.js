@@ -15,8 +15,18 @@ __PYODIDE__
     const py=await loadPyodide({indexURL:'https://pydeck.invalid/bundle/',stdout:()=>{},stderr:()=>{}})
     py.runPython(__RUNNER__)
     const run=py.globals.get('judge')
+    let terminal
     self.onmessage=({data})=>{
         try {
+            if(data.op){
+                if(data.op==='init'){
+                    py.runPython(__TERMINAL__)
+                    py.globals.set('_config',JSON.stringify(data.config))
+                    terminal=py.runPython('Terminal(json.loads(_config)).handle')
+                }
+                self.postMessage({terminal:JSON.parse(terminal(data.op,data.value||''))})
+                return
+            }
             self.postMessage({results: JSON.parse(run(data.code, JSON.stringify(data.cases)))})
         } catch(err) {
             self.postMessage({error:String(err)})
