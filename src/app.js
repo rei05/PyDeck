@@ -5,6 +5,7 @@ const rich=t=>esc(t).replace(/§([^§]+)§/g,'<code>$1</code>')
 const num=n=>String(n).padStart(3,'0')
 const paths={
 book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+flag:'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
 code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
 history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
 chart:'M4 20V9m6 11V4m6 16v-7m5 7H2',
@@ -84,7 +85,7 @@ function layout(){
  '<main><div id="shade" data-do="side"></div><aside><div class="sidehead"><h2>問題一覧</h2>'+ib('side','side','問題一覧を閉じる')+'</div>'+
  '<div class="searchrow"><label>'+icon('search',17)+'<input type="search" placeholder="問題を検索" aria-label="問題を検索" id="search"></label>'+ib('filter','filter','絞り込み','filter')+'</div><div id="applied"></div><div id="list"></div></aside>'+
  '<div id="work"><section id="problem" class="panel"><div id="tabs" class="tabs"></div><article></article><div id="pager"></div></section>'+
- '<div id="right"><section class="panel" id="coding"><div class="dark"><div class="bar"><span class="filename">'+pythonMark+'main.py</span><span class="grow"></span><span id="version"><i></i>Python 3.12</span>'+ib('reset','reset','初期コードに戻す')+ib('expand','expand','エディターを拡大','zoom')+'</div><div id="editor"></div><div class="statusline"><span id="save"></span><span class="grow"></span><span id="cursor"></span><span>スペース: 4</span></div></div>'+
+ '<div id="right"><section class="panel" id="coding"><div class="dark"><div class="bar"><span class="filename">'+pythonMark+'main.py</span><span class="grow"></span><span id="version"><i></i>Python '+PYTHON_VERSION+'</span>'+ib('reset','reset','初期コードに戻す')+ib('expand','expand','エディターを拡大','zoom')+'</div><div id="editor"></div><div class="statusline"><span id="save"></span><span class="grow"></span><span id="cursor"></span><span>スペース: 4</span></div></div>'+
  '<div id="actions"><span class="shortcut">'+icon('keyboard',17)+'<span>Ctrl + Enter で実行</span></span><div class="grow"></div><button class="btn" id="run" data-do="run"></button><button id="submit" class="btn primary" data-do="submit" title="追加のテストも含めて採点し、提出履歴に保存します">'+icon('send',17)+'提出する</button></div></section>'+
  '<section class="panel" id="console"><div id="lowtabs" class="tabs"></div><div id="output" aria-live="polite"></div></section></div></div></main>'
  let mode='stacked'
@@ -115,7 +116,7 @@ function progress(){
 function filtered(){
  return BANK.filter(p=>
   (!chapterFilter||p.ch===chapterFilter)&&
-  (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.explain,p.lesson.title,p.lesson.points,p.lesson.basics,p.lesson.detail,p.lab&&('操作演習 '+labName(p.lab)+' '+p.lab.title+' '+p.lab.topic+' '+p.lab.task)].join(' ').toLowerCase().includes(search))&&
+  (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.given,p.out,p.explain,p.lesson.title,p.lesson.points,p.lesson.basics,p.lesson.detail,p.lab&&('操作演習 '+labName(p.lab)+' '+p.lab.title+' '+p.lab.topic+' '+p.lab.task+' '+p.lab.goals.join(' '))].join(' ').toLowerCase().includes(search))&&
   ({all:true,new:!status(p.id),retry:status(p.id)&&status(p.id)!=='AC',solved:isSolved(p.id),star:starred(p.id),lab:!!p.lab})[filter])
 }
 function list(reveal=false){
@@ -179,6 +180,29 @@ function lessonPanel(l){
    '<details><summary>答えを見る'+icon('chev',16)+'</summary><p>'+lessonText(l.answer)+'</p></details></section>'+
    '<button class="btn primary to-problem" data-do="tab:problem">問題文へ進む'+icon('right',16)+'</button>'
 }
+function taskPanel(text,lab=null){
+ const [goal,...notes]=text.split('\n')
+ const format=lab?lessonText:rich
+ const action=lab?'focus-terminal':'focus-editor'
+ return `<section class="task" aria-labelledby="task-heading">
+   <div class="task-head">
+     <h2 id="task-heading">${icon('flag',18)}課題</h2>
+     <button class="btn primary" data-do="${action}">${icon(lab?'terminal':'code',16)}${lab?'端末に入力する':'コードを書く'}</button>
+   </div>
+   <p class="task-goal">${format(goal)}</p>
+   ${notes.map(note=>'<p>'+format(note)+'</p>').join('')}
+   ${lab?labGoals(lab,terminal.step)+'<p class="submit-note">すべての項目にチェックが付いたら、端末の下の「提出する」を押してください。</p>':''}
+ </section>`
+}
+function statement(){
+ return taskPanel(q.body)+
+  '<div class="formats">'+
+    '<section><h3>'+icon('input',18)+'入力形式</h3>'+block(q.fmt)+'<p>'+rich(q.given)+'</p></section>'+
+    '<section><h3>'+icon('output',18)+'出力形式</h3><p>'+rich(q.out)+'</p></section>'+
+  '</div>'+
+  '<div class="examples">'+q.tests.slice(0,2).map(([x,y],i)=>pair(x,y,i+1)).join('')+'</div>'+
+  '<details><summary>'+icon('bulb',18)+'ヒントを見る<span class="grow"></span>'+icon('chev',16)+'</summary><p>'+esc(q.hint)+'</p></details>'
+}
 function problem(){
  stackedScroll=0
  $('#work').scrollTo(0,0)
@@ -194,10 +218,7 @@ function problem(){
  }else if(tab==='lesson'){
     h+=lessonPanel(q.lesson)
  }else if(tab==='problem'){
-    h+='<p>'+rich(q.body)+'</p><h3>'+icon('input',18)+'入力</h3>'+block(q.fmt)+'<p>'+rich(q.given)+'</p><h3>'+icon('output',18)+'出力</h3><p>'+rich(q.out)+'</p>'+
-    '<div class="examples">'+q.tests.slice(0,2).map(([x,y],i)=>pair(x,y,i+1)).join('')+'</div>'+
-    '<details><summary>'+icon('bulb',18)+'ヒントを見る<span class="grow"></span>'+icon('chev',16)+'</summary><p>'+esc(q.hint)+'</p></details>'+
-    '<button class="btn primary to-problem" data-do="focus-editor">コードを書く'+icon('right',16)+'</button>'
+    h+=statement()
  }else{
     h+='<h3>'+icon('code')+'解答例</h3><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','解答例をコピー')+'</div><h3>'+icon('bulb')+'解説</h3><p>'+esc(q.explain)+'</p><h3>'+icon('flask')+'入力例で確認</h3>'+pair(...q.tests[0],1)+'<p class="muted">採点の対象は標準出力です。解答例と違う書き方でも、すべてのテストで出力が一致すれば正解です。</p>'
  }
@@ -445,8 +466,8 @@ function help(){
  '<h4>3　判定結果を確認する</h4><p>AC は正解、WA は出力の不一致、CE は構文エラー、RE は実行時エラーです。すべてのテストの実行時間が合計 3 秒を超えると TLE、1 回のテストで出力が 16,384 文字を超えると OLE になります。</p>'+
  '<p>原因が分からないときは「解答・解説」を開き、自分のコードと解答例を比べてみましょう。</p>'+
  '<h4>試験との対応</h4><p>PyDeck は Python 3 エンジニア認定基礎試験の出題比率に合わせて、全 100 問を各章に配分した非公式のオリジナル教材です。第 13 章からの出題はありません。本試験は選択式です。PyDeck ではコードを書いたり、端末を操作したりして練習できます。</p>'+
- '<p><a href="https://pythonic-exam.com/exam/basic" target="_blank" rel="noopener noreferrer">公式の試験範囲 '+icon('link',14)+'</a>　<a href="https://docs.python.org/ja/3/tutorial/index.html" target="_blank" rel="noopener noreferrer">Python チュートリアル '+icon('link',14)+'</a></p>'+
- '<h4>実行環境と学習データ</h4><p>Pyodide を使ってブラウザー上で Python 3.12.7 を実行します。外部パッケージの追加やインターネット接続が必要な処理には対応していません。内容を理解しているコードだけを実行してください。</p>'+
+ '<p><a href="https://pythonic-exam.com/exam/basic" target="_blank" rel="noopener noreferrer">公式の試験範囲 '+icon('link',14)+'</a>　<a href="https://docs.python.org/ja/3.9/tutorial/index.html" target="_blank" rel="noopener noreferrer">Python チュートリアル '+icon('link',14)+'</a></p>'+
+ '<h4>実行環境と学習データ</h4><p>Pyodide を使ってブラウザー上で Python '+PYTHON_VERSION+' を実行します。外部パッケージの追加やインターネット接続が必要な処理には対応していません。内容を理解しているコードだけを実行してください。</p>'+
  '<p>提出履歴と下書きはこのブラウザーに保存されます。PyDeck の HTML ファイルを移動する前に「設定」を開き、「書き出す」で学習データを保存してください。</p><button class="linkbtn" data-do="licenses">使用しているライブラリとライセンス</button>','wide')
 }
 function settings(){

@@ -3,6 +3,7 @@ import ast
 import builtins
 import codeop
 import contextlib
+import importlib
 import io
 import json
 import os
@@ -39,7 +40,10 @@ class Terminal:
             # A real Python import, in the worker's temporary filesystem only.
             with open("sample.py", "w", encoding="utf-8") as module:
                 module.write(self.files["sample.py"])
-            sys.path.insert(0, os.getcwd())
+            if os.getcwd() not in sys.path:
+                sys.path.insert(0, os.getcwd())
+            # The loader may have cached the directory before the file existed.
+            importlib.invalidate_caches()
 
     def advance(self, step):
         if self.step == step - 1:
@@ -271,7 +275,7 @@ class Terminal:
                 self.mode = "repl"
                 self.values = {"__name__": "__main__"}
                 self.compiler = codeop.CommandCompiler()
-                return "Python 3.12  ·  exit() でシェルに戻ります。"
+                return "Python " + sys.version.split()[0] + "  ·  exit() でシェルに戻ります。"
             if args in (["--version"], ["-V"]):
                 return "Python " + sys.version.split()[0]
             if args[:2] == ["-m", "pip"]:

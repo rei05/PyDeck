@@ -325,7 +325,29 @@ article code{display:inline-block;max-width:100%;vertical-align:baseline;overflo
 .quiz summary{color:var(--p);justify-content:space-between;padding:10px 14px}
 .quiz summary svg:first-child{color:inherit;flex-shrink:0}
 .to-problem{width:100%;margin-top:18px}
-@media(min-width:660px){#work:not(.stacked) [data-do="focus-editor"]{display:none}}
+.task{background:#f4f3ff;border:1px solid #dedbfd;border-left:4px solid var(--p);border-radius:10px;padding:13px 19px 16px;display:grid;gap:6px}
+.task-head,.task h2{display:flex;align-items:center;gap:7px}
+.task-head{justify-content:space-between}
+.task h2{font-size:15px;color:#4d40c8}
+.task-head .btn{font-size:13px;height:33px;padding:0 13px;gap:6px}
+.task p{line-height:1.75}
+.task .task-goal{color:var(--ink);font-size:clamp(16px,2.1cqi,18px);line-height:1.65;font-weight:700}
+.task code{background:#e7e4ff;color:#4635bd}
+.formats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:20px}
+.formats section{min-width:0}
+.formats h3{margin:0 0 8px}
+.formats p{white-space:pre-line}
+.formats .block{padding:7px 12px}
+.formats .block+p{margin-top:6px}
+.examples .pair{position:relative;gap:36px}
+.examples .pair:after{content:"→";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:18px var(--mono);color:#74809a}
+.examples .label{font-size:13px;color:#4b5871}
+@container (max-width:680px){
+ .task{padding:10px 13px 13px;gap:5px}
+ .formats{grid-template-columns:1fr;gap:16px;margin-top:16px}
+ .examples .pair{gap:24px}
+ .examples .pair:after{font-size:15px}
+}
 #trialEditor{border-radius:9px;overflow:hidden;margin:14px 0;height:clamp(130px,31dvh,320px)}
 #trialEditor .CodeMirror{font-size:14px;padding:7px 0}
 #trialInput{width:100%;resize:vertical;min-height:54px;border:1px solid #d7ddec;border-radius:8px;padding:9px 12px;font:14px/1.55 var(--mono)}

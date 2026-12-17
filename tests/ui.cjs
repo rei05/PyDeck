@@ -32,6 +32,7 @@ const shots=process.env.SHOTS
     console.log(k,v)
   }
   await page.goto(pathToFileURL(path.resolve('dist/PyDeck.html')).href)
+  assert.equal(await page.locator('#version').textContent(),'Python 3.9.5')
   assert.equal(await page.locator('#list .row').count(),100)
   assert.deepEqual(await page.locator('#tabs .tab').allTextContents(),['基礎知識','問題文','解答・解説'])
   assert.equal(await page.evaluate(()=>tab),'lesson')
@@ -40,6 +41,8 @@ const shots=process.env.SHOTS
   assert.ok(await page.locator('.quiz details p').isVisible())
   await page.locator('.to-problem').click()
   assert.equal(await page.evaluate(()=>tab),'problem')
+  assert.equal(await page.locator('#task-heading').innerText(),'課題')
+  assert.equal(await page.locator('.task-goal code').textContent(),'Hello, 名前!')
   await click('focus-editor')
   assert.ok(await page.evaluate(()=>cm.hasFocus()&&$('#work').scrollTop>0))
   await page.locator('#editor .CodeMirror-lines').click()
@@ -63,6 +66,9 @@ const shots=process.env.SHOTS
   await page.locator('#trialRun').click()
   await page.waitForFunction(()=>document.querySelector('#trialResult').textContent==='行き先はOsakaです。\n')
   const exampleCode=s=>page.evaluate(s=>document.querySelector('#trialEditor .CodeMirror').CodeMirror.setValue(s),s)
+  await exampleCode('import sys\nprint(sys.version.split()[0])')
+  await page.locator('#trialRun').click()
+  await page.waitForFunction(()=>document.querySelector('#trialResult').textContent==='3.9.5\n')
   await exampleCode('print("edited")')
   await page.locator('#trialRun').click()
   await page.waitForFunction(()=>document.querySelector('#trialResult').textContent==='edited\n')
@@ -88,6 +94,8 @@ const shots=process.env.SHOTS
   assert.equal(await page.evaluate(()=>starred(1)&&cm.getValue().includes('print')&&isSolved(1)),true)
   await click('open:2')
   await checkLayout('split')
+  await click('tab:problem')
+  assert.match(await page.locator('.formats section:last-child p').innerText(),/^1 行目.*\n2 行目/)
   await code('s=input()\nprint(s*2)\nprint(int(s)*2 if s != "0" else 1)')
   await run('run','AC')
   await run('submit','WA')
@@ -102,15 +110,20 @@ const shots=process.env.SHOTS
   assert.equal(await page.evaluate(()=>result.rows[0].output),'123123\n246\n')
   await code('print(1/0)')
   await run('submit','RE')
-  await code('if :')
-  await run('run','CE')
+  // Both features would work under 3.10 or later.
+  await code('match input():\n    case s: print(s)')
+  await run('submit','CE')
+  assert.match(await page.locator('#output .err').textContent(),/SyntaxError/)
+  await code('print(list(zip([1], [2], strict=True)))')
+  await run('run','RE')
+  assert.match(await page.locator('#output .err').textContent(),/TypeError/)
   await code('print("A"*20000)')
   await run('run','OLE')
   await code('while True: pass')
   await run('submit','TLE')
   await code('print(31)')
   await run('run','WA')
-  await click('history');assert.equal(await page.locator('.submission').count(),4)
+  await click('history');assert.equal(await page.locator('.submission').count(),5)
   await click('detail:0')
   assert.equal(await page.locator('#modal pre').textContent(),'while True: pass')
   await click('close')
@@ -155,12 +168,35 @@ const shots=process.env.SHOTS
   await page.evaluate(()=>cm.setValue(q.solution))
   await run('submit','AC')
   assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+  const checkStatements=async()=>{
+    const failed=await page.evaluate(()=>{
+      const bad=[]
+      for(q of BANK){
+        tab='problem'
+        problem()
+        const article=$('article'), task=$('.task'), formats=$('.formats')
+        const plain=s=>s.replaceAll('§','')
+        const examples=$$('.examples pre').map(el=>el.textContent)
+        if($('.task-goal').textContent!==plain(q.body.split('\n')[0]) ||
+           !task.querySelector('[data-do="focus-editor"]') ||
+           $('.formats pre').textContent!==q.fmt ||
+           $('.formats section:last-child p').textContent!==plain(q.out) ||
+           !examples.every((x,i)=>x===q.tests[Math.floor(i/2)][i%2]) || examples.length!==4 ||
+           task.getBoundingClientRect().bottom>formats.getBoundingClientRect().top ||
+           article.scrollWidth>article.clientWidth+1 || article.textContent.includes('§'))bad.push(q.id)
+      }
+      return bad
+    })
+    assert.deepEqual(failed,[])
+  }
   for(const width of [820,1110,1440,1920]){
     await page.setViewportSize({width,height:830})
     await click('layout:split')
     await checkLayout('split')
+    await checkStatements()
     await click('layout:stacked')
     await checkLayout('stacked')
+    await checkStatements()
     const broken=await page.evaluate(()=>{
       const failed=[]
       for(q of BANK){

@@ -16,6 +16,7 @@
 <script id="runtime" type="application/octet-stream">%%RUNTIME%%</script>
 <script>
 const BANK=%%QUESTIONS%%, CHAPTERS=%%CHAPTERS%%, WEIGHTS=%%WEIGHTS%%
+const PYTHON_VERSION=%%PYTHON_VERSION%%
 let runtimePromise
 function runtimeURL(){
   return runtimePromise ||= (async()=>{

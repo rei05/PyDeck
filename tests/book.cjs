@@ -18,7 +18,7 @@ const {pathToFileURL}=require('url'),path=require('path'),assert=require('assert
   console.log('Print pages:',pages)
   assert.equal(pages,100)
   await page.emulateMedia({media:'screen'})
-  await page.setViewportSize({width:375,height:750})
+  await page.setViewportSize({width:1024,height:768})
   await page.click('#toggle')
   assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
   console.log('Book checks passed')

@@ -20,6 +20,7 @@ const path=require('path')
      w.onerror=e=>resolve('worker: '+e.message)
      w.onmessage=({data})=>{
       if(data.error)return resolve('worker error: '+data.error.slice(0,1500))
+      if(data.ready&&data.version!=='3.9.5')return resolve('wrong Python version: '+data.version)
       if(data.results){
         count+=data.results.length
         let fail=data.results.find(r=>r.state!=='AC')

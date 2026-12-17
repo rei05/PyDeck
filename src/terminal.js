@@ -1,6 +1,13 @@
 // One worker per exercise. Tab changes keep the terminal and the editor independent.
 let labMode=false, terminal=null
 const labName=lab=>lab.mode==='repl'?'Python 対話モード':'仮想シェル'
+function labGoals(l,step){
+ return '<ol class="lab-goals" data-step="'+step+'">'+l.goals.map((goal,i)=>{
+    const state=i<step?'met':i===step?'current':''
+    const label=(i<step?'完了　':'未完了　')+goal.replaceAll('`','')
+    return '<li class="'+state+'" aria-label="'+esc(label)+'"><span>'+lessonText(goal)+'</span></li>'
+ }).join('')+'</ol>'
+}
 function labArticle(l){
  const intro=l.mode==='shell'?'`$` はシェルの入力待ちを示します。':'`>>>` は Python が入力を待っている印です。'
  const files=Object.entries(l.files).map(([file,s])=>block(s,false,esc(file))).join('')
@@ -9,12 +16,9 @@ function labArticle(l){
   <p>${lessonText(l.notes)}</p>
   <section class="quiz"><h3>${icon('keyboard')}入力のしかた</h3><p>${lessonText(intro)} 記号の後ろの部分だけを入力し、Enter を押します。実際に使う名前や値は「問題文」で確認してください。</p></section>
   <button class="btn primary to-problem" data-do="tab:problem">問題文へ進む${icon('right',16)}</button>`
- if(tab==='problem')return `<p>${lessonText(l.task)}</p>
+ if(tab==='problem')return `${taskPanel(l.task,l)}
   ${files?'<h3>'+icon('file')+'用意したファイル</h3><div class="lab-files">'+files+'</div>':''}
-  <h3>${icon('passed')}提出までの手順</h3>
-  <p>端末で操作すると、完了した項目にチェックが付きます。すべての項目を上から順に終えたら「提出する」を押してください。</p>
-  <details><summary>${icon('bulb')}ヒントを見る<span class="grow"></span>${icon('chev',16)}</summary><p>${lessonText(l.hint)}</p></details>
-  <button class="btn primary to-problem" data-do="focus-terminal">端末に入力する${icon('right',16)}</button>`
+  <details><summary>${icon('bulb')}ヒントを見る<span class="grow"></span>${icon('chev',16)}</summary><p>${lessonText(l.hint)}</p></details>`
  return `<h3>${icon('terminal')}操作手順の例</h3><div class="block solution lab-example"><pre>${esc(l.solution)}</pre></div>
   <p>上から順に 1 行ずつ操作します。</p><h3>${icon('bulb')}解説</h3><p>${lessonText(l.explain)}</p>
   <button class="btn to-problem" data-do="tab:problem">問題文に戻る</button>`
@@ -51,7 +55,7 @@ class PracticeTerminal {
        ${ib('term-reset','reset','端末を初期状態に戻す')}${ib('term-zoom','expand','端末を拡大')}
      </div>
      <div class="term-screen" role="log" aria-label="端末の入出力" aria-live="polite" tabindex="0">
-       <div class="term-note">${l.mode==='shell'?'練習用のシェルです。使えるコマンドは help で確認できます。':'Python 3.12　式を入力し、Enter で実行します。'}</div>
+       <div class="term-note">${l.mode==='shell'?'練習用のシェルです。使えるコマンドは help で確認できます。':'Python '+PYTHON_VERSION+'　式を入力し、Enter で実行します。'}</div>
        <pre id="termLog"></pre>
      </div>
      <div id="candidates"></div>
@@ -68,7 +72,7 @@ class PracticeTerminal {
     </div>
     <div class="panel term-score">
      <div class="term-progress">${icon('list')}操作の確認<span class="grow"></span><span id="stepCount"></span></div>
-     <ol>${l.goals.map(g=>'<li>'+esc(g)+'</li>').join('')}</ol>
+     ${labGoals(l,this.step)}
      <div class="term-footer"><div id="termResult" role="status"></div>
      <button data-do="term-submit" class="btn primary">${icon('send',16)}提出する</button></div>
     </div>`
@@ -204,10 +208,9 @@ class PracticeTerminal {
     $('#terminal [data-key="complete"]').hidden=this.mode!=='repl'
     $('#terminal [data-key="eof"]').hidden=this.mode!=='stdin'
     $('#terminal [data-do="term-submit"]').disabled=this.busy||!!this.failed||this.mode==='stdin'||this.prompt==='...'
-    $$('#terminal li').forEach((el,i)=>{
-      el.className=i<this.step?'met':i===this.step?'current':''
-      el.setAttribute('aria-label',(i<this.step?'完了　':'未完了　')+this.lesson.goals[i])
-    })
+    for(const list of $$('.lab-goals')){
+      if(+list.dataset.step!==this.step)list.outerHTML=labGoals(this.lesson,this.step)
+    }
     $('#termResult').innerHTML=this.submitted
       ? (full?badge('AC')+' 正解　<button data-do="tab:answer">解説を見る</button>':badge('WA')+' 未完了の項目があります')
       : this.failed?'リセットして再開できます':full?'すべての操作が完了しました':'操作を終えたら提出できます'

@@ -41,6 +41,9 @@ pre+p{margin-top:6px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
 .grid small{font-weight:600;color:#65728d}
 .grid>div{min-width:0}
+.task{border-left:3px solid #584ad6;padding:9px 14px;background:#f4f3ff}
+.task b{display:block;color:#5144c5;font-size:14px}
+.format{white-space:pre-line}
 details{border-top:1px solid #dfe3ef;margin-top:20px}
 summary{cursor:pointer;color:#5949d3;font-weight:700;padding:14px 0 2px}
 details pre{margin-top:12px;padding:16px 22px;background:#1b2137;color:#f5f5fc}
@@ -57,13 +60,14 @@ details pre{margin-top:12px;padding:16px 22px;background:#1b2137;color:#f5f5fc}
  pre,details pre{color:#182441;background:white;border:1px solid #dde3ef;line-height:1.35;font-size:10pt;padding:7px 10px}
  .grid{gap:5px 10px;margin-top:8px}summary{list-style:none;padding-top:8px}details{margin-top:10px}
  .hint{margin-top:9px}
+ .task{padding:4px 10px}
 }
 </style>
 <header><nav><a href="#top"><span>&lt;/&gt;</span>PyDeck</a><button id="toggle">解答をすべて開く</button><button onclick="window.print()">印刷する</button></nav></header>
 <main id="top"><section><small>Python 3 エンジニア認定基礎試験 対策</small>
 <h1>Python 基礎演習 100問・解答解説集</h1>
 <p>どの問題でも、標準入力からデータを読み取り、答えだけを標準出力に書いてください。各問の「解答例と解説」を開くと、解き方と実行できるコードを確認できます。印刷すると、画面に表示しているすべての問題に解答と解説が付きます。</p>
-<p>PyDeck は<a href="https://pythonic-exam.com/exam/basic">公式の出題範囲と出題比率</a>を参考にした非公式のオリジナル教材です。第13章は試験で出題されないため省きました。復習には<a href="https://docs.python.org/ja/3/tutorial/index.html">Python チュートリアル</a>もお使いください。</p>
+<p>PyDeck は<a href="https://pythonic-exam.com/exam/basic">公式の出題範囲と出題比率</a>を参考にした非公式のオリジナル教材です。第13章は試験で出題されないため省きました。復習には<a href="https://docs.python.org/ja/3.9/tutorial/index.html">Python 3.9 チュートリアル</a>もお使いください。</p>
 <div id="topics">"""
 blocks=[]
 for k,v in chapters.items():
@@ -75,9 +79,9 @@ for k,v in chapters.items():
         blocks.append(f"""<article id="q{q['id']}">
 <div class="tag"><span>Q{q['id']:03}</span>第{k}章　{v}<b>{h(q['topic'])}</b></div>
 <h2>{h(q['title'])}</h2>
-<p>{text(q['body'])}</p>
-<h3>入力</h3><pre>{h(q['fmt'])}</pre><p>{text(q['given'])}</p>
-<h3>出力</h3><p>{text(q['out'])}</p>
+<div class="task"><b>課題</b><p class="format">{text(q['body'])}</p></div>
+<h3>入力形式</h3><pre>{h(q['fmt'])}</pre><p>{text(q['given'])}</p>
+<h3>出力形式</h3><p class="format">{text(q['out'])}</p>
 <div class="grid">{ex}</div>
 <p class="hint"><b>ヒント　</b>{text(q['hint'])}</p>
 <details><summary>解答例と解説</summary><pre>{h(q['solution'])}</pre><p>{text(q['explain'])}</p></details>

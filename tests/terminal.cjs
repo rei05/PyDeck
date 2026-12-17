@@ -15,7 +15,11 @@ const {pathToFileURL}=require('url'),path=require('path'),assert=require('assert
     await page.waitForFunction(()=>terminal&&!terminal.busy&&!terminal.queue.length)
     assert.ok(!await page.evaluate(()=>terminal.failed),await page.locator('#termLog').textContent())
   }
-  const step=async n=>assert.equal(await page.evaluate(()=>terminal.step),n,await page.locator('#termLog').textContent())
+  const step=async n=>{
+    assert.equal(await page.evaluate(()=>terminal.step),n,await page.locator('#termLog').textContent())
+    assert.equal(await page.locator('.task .lab-goals .met').count(),n)
+    assert.equal(await page.locator('.term-score .lab-goals .met').count(),n)
+  }
   const input=page.locator('#termInput')
   const key=async k=>{await input.press(k);await idle()}
   const run=async s=>{await input.fill(s);await key('Enter')}
@@ -35,11 +39,17 @@ const {pathToFileURL}=require('url'),path=require('path'),assert=require('assert
     await idle()
     await click('tab:problem')
     const total=await page.evaluate(()=>q.lab.goals.length)
+    assert.equal(await page.locator('.task .lab-goals li').count(),total)
+    assert.deepEqual(await page.locator('.task .lab-goals li').allTextContents(),await page.locator('.term-score .lab-goals li').allTextContents())
+    assert.equal(await page.locator('.task-goal').textContent(),await page.evaluate(()=>q.lab.task.replaceAll('`','')))
     await step(0)
     assert.equal(await page.locator('#editor').isVisible(),false)
     if(id===4){
       await click('focus-terminal')
       assert.ok(await page.evaluate(()=>document.activeElement===terminal.input))
+      await run('import sys')
+      await run('sys.version_info[:3]')
+      await expectText('(3, 9, 5)')
       await run('print("blue sky")')
       await step(0)
       await click('term-submit')
@@ -55,6 +65,9 @@ const {pathToFileURL}=require('url'),path=require('path'),assert=require('assert
       await run('1 / 0')
       await expectText('ZeroDivisionError')
       await run('label')
+      await step(1)
+      await click('tab:lesson')
+      await click('tab:problem')
       await step(1)
       await input.fill('print( label )')
       const transcript=await page.locator('#termLog').textContent()
@@ -74,6 +87,8 @@ const {pathToFileURL}=require('url'),path=require('path'),assert=require('assert
       await key('Enter')
       await shot('repl')
     }else if(id===5){
+      await run('python --version')
+      await expectText('Python 3.9.5')
       await run('python order.py milk tea 3')
       await step(1)
       await run("python3 order.py 'milk tea' 3")

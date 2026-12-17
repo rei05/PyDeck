@@ -19,7 +19,7 @@ class Capped(io.BytesIO):
 
 class Console(io.TextIOWrapper):
     def __init__(self):
-        super().__init__(Capped(), encoding="utf-8", write_through=True)
+        super().__init__(Capped(), encoding="utf-8", newline="\n", write_through=True)
     def getvalue(self):
         return self.buffer.getvalue().decode("utf-8", "replace")
     def close(self):
@@ -31,7 +31,7 @@ def judge(source, raw):
     try:
         code = compile(source, "main.py", "exec", dont_inherit=True)
     except SyntaxError as exc:
-        return json.dumps([dict(state="CE", output="", error="".join(traceback.format_exception_only(exc)), ms=0)],ensure_ascii=False)
+        return json.dumps([dict(state="CE", output="", error="".join(traceback.format_exception_only(type(exc), exc)), ms=0)],ensure_ascii=False)
     source_lines = source.splitlines()
     for data in cases:
         inp, expected = data

@@ -4,6 +4,8 @@ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'src'))
 from questions import bank
 from lessons import read_lessons
 from runner import judge
+syntax_error=json.loads(judge('if :','[["",""]]'))[0]
+assert syntax_error['state']=='CE' and 'SyntaxError' in syntax_error['error']
 assert len(set(q["title"] for q in bank))==len(bank)
 print(collections.Counter(q["ch"] for q in bank))
 errors=[]
