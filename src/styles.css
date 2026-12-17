@@ -29,6 +29,10 @@ nav .active:after,.tab.active:after{content:"";position:absolute;inset:auto 0 -1
 .total b{color:var(--ink);font:700 17px "Segoe UI",sans-serif}
 .track{display:block;height:6px;width:95px;background:#e9ecf4;border-radius:10px;overflow:hidden}
 .track i{display:block;background:#6559ec;height:100%;border-radius:10px}
+#layout{display:flex;flex:none;gap:3px;padding:3px;border-radius:9px;background:#f2f4fa}
+#layout button{height:31px;padding:0 10px;border-radius:6px;font-size:13px;gap:6px;color:#5b6880}
+#layout button:hover{color:var(--p)}
+#layout [aria-pressed=true]{background:white;color:var(--p);box-shadow:0 1px 4px #2337691a}
 .tools{gap:7px;position:relative}
 .tools:before{content:"";height:22px;width:1px;background:var(--line);margin-right:9px}
 .tools svg{width:20px;height:20px}
@@ -66,7 +70,13 @@ input::placeholder,textarea::placeholder{color:#8c97ac}
 .row>svg,#star.on svg{fill:var(--p);color:var(--p);margin-left:auto}
 .none{text-align:center;color:var(--muted);font-size:13px;margin:32px 0}
 .none button{display:block;margin:10px auto;color:var(--p)}
-#work{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);flex:1;gap:var(--gap);padding:var(--gap);min-width:0;min-height:0}
+#work{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:minmax(480px,1fr);flex:1;gap:var(--gap);padding:var(--gap);min-width:0;min-height:0;overflow:auto;scroll-padding:var(--gap)}
+#work.stacked{display:flex;flex-direction:column;align-items:center;--answer-height:clamp(650px,100dvh - var(--head) - 2 * var(--gap),960px)}
+.stacked #problem,.stacked #right{flex:none;width:min(100%,1080px)}
+.stacked article{flex:none;overflow:visible}
+.stacked #right,.zoomed .stacked::after{height:var(--answer-height)}
+/* Reserve the answer area while it is fixed over the workspace. */
+.zoomed .stacked::after{content:"";flex:none}
 .panel{background:white;border:1px solid #e2e6f0;border-radius:14px;box-shadow:0 2px 4px #23376906,0 1px 2px #23376905;overflow:hidden;display:flex;flex-direction:column;min-height:0;min-width:0}
 .tabs{height:54px;flex:none;padding:0 18px 0 22px;gap:20px;border-bottom:1px solid var(--line)}
 .tab{font-size:14px;padding:0 2px}
@@ -219,7 +229,10 @@ select{width:100%;padding:0 10px;background:white}
   .drawer aside,.drawer #shade,.showSide{display:flex}
   #shade{position:fixed;inset:0;z-index:4;background:#13193155}
   header{padding:0 15px;gap:12px}nav{gap:14px}#summary .track{display:none}
-  #work{grid-template-columns:minmax(0,47fr) minmax(0,53fr)}
+  #work{grid-template-columns:minmax(min(310px,100%),47fr) minmax(min(310px,100%),53fr)}
+}
+@media(max-width:960px){
+ #layout button{font-size:0;gap:0;width:34px;padding:0}
 }
 @media(min-width:801px) and (max-height:800px){
   :root{--head:58px;--gap:12px}
@@ -231,20 +244,18 @@ select{width:100%;padding:0 10px;background:white}
 }
 @media(max-width:800px){
  :root{--head:56px;--gap:12px}
- body,#app,main{overflow:visible}
- header{padding:0 12px;gap:8px;position:sticky;top:0;z-index:3}
- main{display:block;height:auto}
+ header{padding:0 12px;gap:8px}
  .brand strong{font-size:21px}.brand svg{width:32px}.brand{gap:4px}
  nav{gap:3px;margin:0}nav button{font-size:0;gap:0;padding:0 8px}
  .tools{gap:0}.tools:before{display:none}
  #summary{gap:0}.total{font-size:12px}
- #work{display:flex;flex-direction:column}
- #right{min-height:650px;height:85dvh}#coding{flex:1.6}
+ #work:not(.stacked){scroll-snap-type:x proximity}
+ #problem,#right{scroll-snap-align:start}
+ #coding{flex:1.6}
  #console{min-height:230px}
- article{flex:none;padding:20px;overflow:visible}
- #problem,.panel{scroll-margin-top:68px}
+ article{padding:20px}
  #problem .tabs{height:50px}.tab{font-size:14px}
- #editor{min-height:135px}#actions{padding:12px 14px;min-height:64px}
+ #actions{padding:12px 14px;min-height:64px}
  #pager{height:48px}#version{font-size:12px}
  #toast{width:max-content;max-width:94vw}
  .score .track{width:15%}.mbody{padding:16px}
@@ -263,8 +274,10 @@ select{width:100%;padding:0 10px;background:white}
  .stats strong{font-size:19px}.score .track{display:none}
  .mbody p{font-size:13px}.mhead h2{font-size:16px}
 }
-@media(max-width:370px){.tab svg{display:none}#version{border:0;padding:0}.tools svg{width:17px}.tools .iconbtn{width:27px}.brand strong{font-size:19px}}
-.zoomed #right{position:fixed;inset:0;z-index:6;background:var(--soft);padding:var(--gap);min-height:0;height:100dvh}
+@media(max-width:414px){.brand strong{font-size:19px}header{padding:0 8px;gap:5px}nav button{padding:0 6px}}
+@media(max-width:379px){.brand strong{display:none}}
+@media(max-width:370px){.tab svg{display:none}#version{border:0;padding:0}.tools svg{width:17px}.tools .iconbtn{width:27px}}
+.zoomed #right{position:fixed;inset:0;z-index:6;background:var(--soft);padding:var(--gap);width:auto;min-height:0;height:100dvh}
 .zoomed #coding{flex:3}
 .zoomed #console{min-height:155px}
 .zoomed #console.small{min-height:50px}
@@ -312,6 +325,7 @@ article code{display:inline-block;max-width:100%;vertical-align:baseline;overflo
 .quiz summary{color:var(--p);justify-content:space-between;padding:10px 14px}
 .quiz summary svg:first-child{color:inherit;flex-shrink:0}
 .to-problem{width:100%;margin-top:18px}
+@media(min-width:660px){#work:not(.stacked) [data-do="focus-editor"]{display:none}}
 #trialEditor{border-radius:9px;overflow:hidden;margin:14px 0;height:clamp(130px,31dvh,320px)}
 #trialEditor .CodeMirror{font-size:14px;padding:7px 0}
 #trialInput{width:100%;resize:vertical;min-height:54px;border:1px solid #d7ddec;border-radius:8px;padding:9px 12px;font:14px/1.55 var(--mono)}

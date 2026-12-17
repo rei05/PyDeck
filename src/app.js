@@ -13,6 +13,8 @@ settings:'M9.5 3 10 1.8h4l.6 2 2.6 1.5 2-.5 2 3.5-1.5 1.6v3.8l1.5 1.7-2 3.4-2.2-
 search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
 filter:'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm5 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
 side:'M4 3.5h16q1 0 1 1v15q0 1-1 1H4q-1 0-1-1v-15q0-1 1-1M9 4v16',
+stacked:'M4 3.5h16q1 0 1 1v15q0 1-1 1H4q-1 0-1-1v-15q0-1 1-1M3 12h18',
+split:'M4 3.5h16q1 0 1 1v15q0 1-1 1H4q-1 0-1-1v-15q0-1 1-1M12 3.5v17',
 list:'M8 6h13M8 12h13M8 18h13M3 6h.3M3 12h.3M3 18h.3',
 chev:'m6 9 6 6 6-6',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',x:'m6 6 12 12M6 18 18 6',
 check:'m4 12 5 5 11-11',passed:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7 12l3 3 7-7',
@@ -45,7 +47,9 @@ const key='pydeck-progress-v1', defaults=()=>({last:1,drafts:{},stars:[],history
 let state=defaults(),saved=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{saved=false}
 let q=BANK[state.last-1]||BANK[0], cm, result=null, tab='lesson', lower='result', inputText='', timer, job=null, selected=0, compact=false, filter='all', search='', chapterFilter=0
-let folded=new Set(),sideWidth=matchMedia('(max-width:1100px)'),mobile=matchMedia('(max-width:800px)')
+let folded=new Set(),sideWidth=matchMedia('(max-width:1100px)')
+const layoutKey='pydeck-layout-v1'
+let stackedScroll=0
 let counts=()=>state.solved.length, isSolved=id=>state.solved.includes(id), starred=id=>state.stars.includes(id)
 const levels=['','入門','基本','応用']
 const labels={AC:'正解',WA:'不正解',TLE:'実行時間超過',RE:'実行時エラー',CE:'構文エラー',OLE:'出力上限超過',RUN:'実行完了',ERR:'実行環境エラー'}
@@ -62,16 +66,30 @@ function toast(msg){
  clearTimeout(timer);$('#toast').textContent=msg;$('#toast').classList.add('show')
  timer=setTimeout(()=>$('#toast').classList.remove('show'),2600)
 }
+function setLayout(mode){
+ const work=$('#work'), stacked=mode==='stacked'
+ if(work.classList.contains('stacked'))stackedScroll=work.scrollTop
+ work.classList.toggle('stacked',stacked)
+ for(const button of $$('#layout button'))button.setAttribute('aria-pressed',button.dataset.do==='layout:'+mode)
+ work.scrollTo(0,stacked?stackedScroll:0)
+}
 function layout(){
  $('#app').innerHTML='<header><div class="brand">'+logo+'<strong>PyDeck</strong><span>Python 3 基礎試験対策</span></div>'+
  '<nav><button data-do="exercise" class="active">'+icon('code',19)+'問題演習</button><button data-do="history">'+icon('history',18)+'提出履歴</button><button data-do="stats">'+icon('chart',18)+'学習記録</button></nav>'+
- '<div class="grow"></div><button id="summary" data-do="stats" title="学習記録を開く"></button><div class="tools">'+ib('help','question','使い方')+ib('settings','settings','設定')+'</div></header>'+
+ '<div class="grow"></div><button id="summary" data-do="stats" title="学習記録を開く"></button>'+
+ '<div id="layout" role="group" aria-label="問題文と解答欄の配置">'+
+ '<button data-do="layout:stacked" title="問題文の下に解答欄を表示">'+icon('stacked',17)+'縦並び</button>'+
+ '<button data-do="layout:split" title="問題文の右に解答欄を表示">'+icon('split',17)+'横並び</button></div>'+
+ '<div class="tools">'+ib('help','question','使い方')+ib('settings','settings','設定')+'</div></header>'+
  '<main><div id="shade" data-do="side"></div><aside><div class="sidehead"><h2>問題一覧</h2>'+ib('side','side','問題一覧を閉じる')+'</div>'+
  '<div class="searchrow"><label>'+icon('search',17)+'<input type="search" placeholder="問題を検索" aria-label="問題を検索" id="search"></label>'+ib('filter','filter','絞り込み','filter')+'</div><div id="applied"></div><div id="list"></div></aside>'+
  '<div id="work"><section id="problem" class="panel"><div id="tabs" class="tabs"></div><article></article><div id="pager"></div></section>'+
  '<div id="right"><section class="panel" id="coding"><div class="dark"><div class="bar"><span class="filename">'+pythonMark+'main.py</span><span class="grow"></span><span id="version"><i></i>Python 3.12</span>'+ib('reset','reset','初期コードに戻す')+ib('expand','expand','エディターを拡大','zoom')+'</div><div id="editor"></div><div class="statusline"><span id="save"></span><span class="grow"></span><span id="cursor"></span><span>スペース: 4</span></div></div>'+
  '<div id="actions"><span class="shortcut">'+icon('keyboard',17)+'<span>Ctrl + Enter で実行</span></span><div class="grow"></div><button class="btn" id="run" data-do="run"></button><button id="submit" class="btn primary" data-do="submit" title="追加のテストも含めて採点し、提出履歴に保存します">'+icon('send',17)+'提出する</button></div></section>'+
  '<section class="panel" id="console"><div id="lowtabs" class="tabs"></div><div id="output" aria-live="polite"></div></section></div></div></main>'
+ let mode='stacked'
+ try{if(localStorage.getItem(layoutKey)==='split')mode='split'}catch{}
+ setLayout(mode)
  $('#search').oninput=e=>{search=e.target.value.trim().toLowerCase(); list()}
  cm=CodeMirror($('#editor'),{
    mode:'python',lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,lineWrapping:state.wrap,
@@ -137,7 +155,6 @@ function openProblem(id,reveal=true,preferLab=true){
  cm.setCursor(cm.lastLine(),0);cm.refresh()
  setLabMode(preferLab&&!!q.lab)
  updateSave();progress();list(reveal||id>1);problem();renderOutput();persist()
- if(mobile.matches&&reveal)window.scrollTo(0,0)
 }
 function navTab(action,which,txt,sym,current){
  return '<button class="tab '+(which===current?'active':'')+'" aria-pressed="'+(which===current)+'" data-do="'+action+':'+which+'">'+icon(sym,17)+txt+'</button>'
@@ -163,6 +180,8 @@ function lessonPanel(l){
    '<button class="btn primary to-problem" data-do="tab:problem">問題文へ進む'+icon('right',16)+'</button>'
 }
 function problem(){
+ stackedScroll=0
+ $('#work').scrollTo(0,0)
  $('#tabs').innerHTML='<span class="showSide">'+ib('side','side','問題一覧を開く')+'</span>'+
    navTab('tab','lesson','基礎知識','book',tab)+navTab('tab','problem','問題文','file',tab)+navTab('tab','answer','解答・解説','bulb',tab)+
    '<span class="grow"></span><span id="star">'+ib('star','bookmark','ブックマーク')+'</span>'
@@ -177,7 +196,8 @@ function problem(){
  }else if(tab==='problem'){
     h+='<p>'+rich(q.body)+'</p><h3>'+icon('input',18)+'入力</h3>'+block(q.fmt)+'<p>'+rich(q.given)+'</p><h3>'+icon('output',18)+'出力</h3><p>'+rich(q.out)+'</p>'+
     '<div class="examples">'+q.tests.slice(0,2).map(([x,y],i)=>pair(x,y,i+1)).join('')+'</div>'+
-    '<details><summary>'+icon('bulb',18)+'ヒントを見る<span class="grow"></span>'+icon('chev',16)+'</summary><p>'+esc(q.hint)+'</p></details>'
+    '<details><summary>'+icon('bulb',18)+'ヒントを見る<span class="grow"></span>'+icon('chev',16)+'</summary><p>'+esc(q.hint)+'</p></details>'+
+    '<button class="btn primary to-problem" data-do="focus-editor">コードを書く'+icon('right',16)+'</button>'
  }else{
     h+='<h3>'+icon('code')+'解答例</h3><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','解答例をコピー')+'</div><h3>'+icon('bulb')+'解説</h3><p>'+esc(q.explain)+'</p><h3>'+icon('flask')+'入力例で確認</h3>'+pair(...q.tests[0],1)+'<p class="muted">採点の対象は標準出力です。解答例と違う書き方でも、すべてのテストで出力が一致すれば正解です。</p>'
  }
@@ -281,7 +301,7 @@ function start(submit){
  const cases=custom?[[inputText+(inputText&&!inputText.endsWith('\n')?'\n':''),null]]:q.tests.slice(0,submit?q.tests.length:2).map(([a,b])=>[a+'\n',b])
  const j=job={submit,code,cases,custom,total:cases.length}
  compact=false;lower='result';renderOutput()
- if(mobile.matches)$('#console').scrollIntoView({block:'nearest'})
+ $('#console').scrollIntoView({block:'nearest',inline:'nearest'})
  function finish(rows){
    if(job!==j)return
    stop()
@@ -415,6 +435,7 @@ function detail(i){
 }
 function help(){
  dialog('PyDeck の使い方','<h4>1　基礎知識を読んで問題を解く</h4>'+
+ '<p>初めは「縦並び」で、問題文の下にエディターまたは端末、その下に結果が表示されます。画面上部で「横並び」を選ぶと、解答欄と結果が問題文の右に移ります。「縦並び」で元に戻せます。</p>'+
  '<p>「基礎知識」でコード例と出力を見比べながら文法を学べます。「例を試す」を押すと、解答の下書きを残したままコード例を書き換えて実行できます。実行結果は提出履歴に残りません。</p>'+
  '<p>端末の印が付いた 11 問では「操作演習」が開きます。端末に 1 行ずつ入力し、操作の確認欄にチェックが付いたら提出してください。仮想環境と pip の操作はブラウザー内で再現します。パソコンの設定やファイルには影響しません。問題を移ると端末は初期状態に戻ります。</p>'+
  '<p>操作で解ける問題を探すには、問題一覧の絞り込みで「操作演習」を選んでください。「コード演習」に切り替えると、同じ分野の入出力問題にも挑戦できます。どちらで正解しても 1 問として数えます。</p>'+
@@ -466,14 +487,25 @@ document.addEventListener('click',async e=>{
  const [act,arg]=btn.dataset.do.split(':')
  switch(act){
  case 'close':closeDialog();break
- case 'exercise':tab='problem';problem();if(labMode)terminal.input.focus();else cm.focus();break
+ case 'exercise':
+   tab='problem';problem()
+   if($('#work').classList.contains('stacked')||$('#work').scrollWidth>$('#work').clientWidth)$('#tabs .active').focus({preventScroll:true})
+   else if(labMode)terminal.input.focus()
+   else cm.focus()
+   break
+ case 'layout':
+   if(btn.getAttribute('aria-pressed')==='true')break
+   setLayout(arg)
+   try{localStorage.setItem(layoutKey,arg)}catch{}
+   break
  case 'mode':
    if(labMode!==(arg==='lab')&&!job){setLabMode(arg==='lab');problem()}
    else if(job)toast('実行を中止してから切り替えてください')
    break
- case 'focus-terminal':
-   if(mobile.matches)$('#terminal').scrollIntoView({block:'start'})
-   terminal.input.focus({preventScroll:true})
+ case 'focus-editor':case 'focus-terminal':
+   $('#right').scrollIntoView({block:'start',inline:'nearest'})
+   if(labMode)terminal.input.focus()
+   else cm.focus()
    break
  case 'term-submit':terminal.submit();break
  case 'term-zoom':document.body.classList.toggle('zoomed');refreshZoom();terminal.input.focus();break
@@ -490,13 +522,12 @@ document.addEventListener('click',async e=>{
     if(q.id===+arg&&terminal){
       document.body.classList.remove('drawer')
       if(btn.dataset.mode){setLabMode(btn.dataset.mode==='lab');tab='problem';problem()}
-      if(mobile.matches)window.scrollTo(0,0)
+      $('#work').scrollTo(0,0)
     }else openProblem(+arg,true,btn.dataset.mode!=='code')
     break
  case 'tab':
    tab=arg;problem()
    $('#tabs .active').focus({preventScroll:true})
-   if(mobile.matches)$('#problem').scrollIntoView()
    break
  case 'try':tryExample(q.lesson);break
  case 'low':lower=arg;compact=false;renderOutput();break
