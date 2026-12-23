@@ -12,8 +12,10 @@ function labArticle(l){
  const intro=l.mode==='shell'?'`$` はシェルの入力待ちを示します。':'`>>>` は Python が入力を待っている印です。'
  const files=Object.entries(l.files).map(([file,s])=>block(s,false,esc(file))).join('')
  if(tab==='lesson')return `<div class="keypoint"><h3>${icon('bulb')}キーポイント</h3><p>${lessonText(l.point)}</p></div>
+  ${lessonSection('活用場面',l.usage)}
   <h3>${icon('terminal')}操作例</h3><div class="block solution lab-example"><pre>${esc(l.example)}</pre></div>
   <p>${lessonText(l.notes)}</p>
+  ${lessonSection('使い分けと注意点',l.tradeoffs)}
   <section class="quiz"><h3>${icon('keyboard')}入力のしかた</h3><p>${lessonText(intro)} 記号の後ろの部分だけを入力し、Enter を押します。実際に使う名前や値は「問題文」で確認してください。</p></section>
   <button class="btn primary to-problem" data-do="tab:problem">問題文へ進む${icon('right',16)}</button>`
  if(tab==='problem')return `${taskPanel(l.task,l)}

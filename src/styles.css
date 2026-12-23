@@ -325,6 +325,8 @@ article code{display:inline-block;max-width:100%;vertical-align:baseline;overflo
 .keypoint p{color:#353655}
 .keypoint code{background:#eae7ff}
 .lesson h3{margin-top:18px}
+.lesson-context{margin:20px 0 12px}
+.lesson .lesson-context h3{padding-bottom:5px;border-bottom:1px solid var(--line);margin-bottom:7px}
 .lesson .try{color:var(--p);font-size:13px;gap:5px;padding:4px 10px;background:var(--tint);border-radius:6px}
 .lesson .try:hover{background:#e1dcff}
 .demo{padding:14px 34px 14px 16px;border-radius:9px 9px 0 0}

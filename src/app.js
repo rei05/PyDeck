@@ -154,7 +154,7 @@ function progress(){
 function filtered(){
  return BANK.map(item=>activeQuestion(item.id)).filter(p=>
   (!chapterFilter||p.ch===chapterFilter)&&
-  (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.given,p.out,p.explain,p.lesson.title,p.lesson.points,p.lesson.basics,p.lesson.detail,p.lab&&('操作演習 '+labName(p.lab)+' '+p.lab.title+' '+p.lab.topic+' '+p.lab.task+' '+p.lab.goals.join(' '))].join(' ').toLowerCase().includes(search))&&
+  (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.given,p.out,p.explain,p.lesson.title,p.lesson.points,p.lesson.usage,p.lesson.basics,p.lesson.detail,p.lesson.tradeoffs,p.lab&&['操作演習',labName(p.lab),p.lab.title,p.lab.topic,p.lab.point,p.lab.usage,p.lab.notes,p.lab.tradeoffs,p.lab.task,...p.lab.goals].join(' ')].join(' ').replaceAll('`','').toLowerCase().includes(search.replaceAll('`','')))&&
   ({all:true,new:!status(p.id),retry:status(p.id)&&status(p.id)!=='AC',solved:isSolved(p.id),star:starred(p.id),lab:!!p.lab})[filter])
 }
 function list(reveal=false){
@@ -224,7 +224,7 @@ function updateChanges(id){
  if(different(before.tests.slice(0,2),after.tests.slice(0,2)))code.push('入出力例')
  if(different(before.tests.slice(2),after.tests.slice(2)))code.push('追加の採点ケース')
  const operation=changes(before.lab,after.lab,[
-   ['基礎知識',['point','example','notes']],
+   ['基礎知識',['point','usage','example','notes','tradeoffs']],
    ['題名・テーマ',['title','topic']],
    ['課題・確認項目',['task','goals']],
    ['練習環境',['mode','files','setup']],
@@ -270,14 +270,19 @@ function pair(a,b,i){
 }
 function star(){let b=$('#star'); b.classList.toggle('on',starred(q.id)); b.title=starred(q.id)?'ブックマークを外す':'ブックマークに追加'; b.setAttribute('aria-pressed',starred(q.id))}
 const lessonText=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>')
+function lessonSection(title,text){
+ return text?'<section class="lesson-context"><h3>'+title+'</h3><p>'+lessonText(text)+'</p></section>':''
+}
 function lessonPanel(l){
  const output=block(l.output,false,'出力')
  return '<div class="keypoint"><h3>'+icon('bulb')+'キーポイント</h3><p>'+lessonText(l.points)+'</p></div>'+
+   lessonSection('活用場面',l.usage)+
    '<p>'+lessonText(l.basics)+'</p>'+
    '<h3>'+icon('code')+'コード例<span class="grow"></span><button class="try" data-do="try">'+icon('play',14)+'例を試す</button></h3>'+
    '<div class="block solution demo"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy','コード例をコピー')+'</div>'+
    '<div class="sample-output">'+(l.stdin?'<div class="pair">'+block(l.stdin,false,'入力')+output+'</div>':output)+'</div>'+
    '<p>'+lessonText(l.detail)+'</p>'+
+   lessonSection('使い分けと注意点',l.tradeoffs)+
    '<section class="quiz"><h3>'+icon('question')+'理解度チェック</h3><p>'+lessonText(l.prompt)+'</p>'+
    '<details><summary>答えを見る'+icon('chev',16)+'</summary><p>'+lessonText(l.answer)+'</p></details></section>'+
    '<button class="btn primary to-problem" data-do="tab:problem">問題文へ進む'+icon('right',16)+'</button>'

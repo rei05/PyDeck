@@ -25,13 +25,16 @@ const path=require('path'),assert=require('assert/strict'),fs=require('fs')
   assert.equal(Object.keys(revisions).length,45)
   assert.ok(Object.values(revisions).every(rows=>rows.length>0))
   assert.deepEqual(revisions[14],[{mode:'コード演習',changes:['基礎知識']}])
-  assert.deepEqual(revisions[22],[{mode:'コード演習',changes:['解答・解説']}])
-  assert.deepEqual(revisions[71],[{mode:'コード演習',changes:['追加の採点ケース']}])
+  assert.deepEqual(revisions[22],[{mode:'コード演習',changes:['基礎知識','解答・解説']}])
+  assert.deepEqual(revisions[71],[{mode:'コード演習',changes:['基礎知識','追加の採点ケース']}])
   assert.deepEqual(revisions[63],[
    {mode:'コード演習',changes:['基礎知識','問題文']},
    {mode:'操作演習',changes:['基礎知識']}
   ])
-  assert.deepEqual(revisions[98],[{mode:'操作演習',changes:['課題・確認項目']}])
+  assert.deepEqual(revisions[98],[
+   {mode:'コード演習',changes:['基礎知識']},
+   {mode:'操作演習',changes:['基礎知識','課題・確認項目']}
+  ])
   assert.ok((await page.locator('aside').boundingBox()).width>=296)
   assert.deepEqual(await page.evaluate(()=>{
    const all={...defaults(),solved:BANK.map(q=>q.id)}
@@ -75,6 +78,7 @@ const path=require('path'),assert=require('assert/strict'),fs=require('fs')
   assert.equal(await page.locator('[data-do="open:2"] .update-badge').count(),0)
   await click('tab:lesson')
   assert.equal(await page.evaluate(()=>q.lesson.title),await page.evaluate(()=>PREVIOUS[13].lesson.title))
+  assert.equal(await page.locator('.lesson-context').count(),0)
   await click('tab:problem')
   await submit(legacy.drafts[13])
   assert.equal((await state()).history[0].revision,1)
