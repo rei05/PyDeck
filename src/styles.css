@@ -1,5 +1,5 @@
 
-:root{--ink:#1b243c;--muted:#68758d;--soft:#f5f7fc;--line:#e4e8f1;--p:#584be0;--tint:#efedff;--good:#13855f;--bad:#cb4955;--navy:#191f30;--mono:Consolas,"Cascadia Mono","SFMono-Regular","Liberation Mono",monospace;--gap:clamp(12px,1.25vw,22px);--side:clamp(258px,19.6vw,305px);--head:68px;color:var(--ink);font:14px/1.55 "Segoe UI","Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;-webkit-font-smoothing:antialiased}
+:root{--ink:#1b243c;--muted:#68758d;--soft:#f5f7fc;--line:#e4e8f1;--p:#584be0;--tint:#efedff;--good:#13855f;--bad:#cb4955;--navy:#191f30;--mono:Consolas,"Cascadia Mono","SFMono-Regular","Liberation Mono",monospace;--gap:clamp(12px,1.25vw,22px);--side:clamp(296px,22vw,342px);--head:68px;color:var(--ink);font:14px/1.55 "Segoe UI","Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box;scrollbar-color:#d3d8e4 transparent;scrollbar-width:thin}
 body,h1,h2,h3,h4,p,pre,button{margin:0}
 body{background:#f3f5fa}
@@ -68,6 +68,16 @@ input::placeholder,textarea::placeholder{color:#8c97ac}
 .num{color:#8793a8;font:12px var(--mono);padding-top:2px}
 .selected .num{color:#6357df;font-weight:bold}
 .row>svg,#star.on svg{fill:var(--p);color:var(--p);margin-left:auto}
+.row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+.row-title-line{display:flex;align-items:center;gap:5px;min-width:0}
+.rtitle{min-width:0}
+.row.lab-row,.row.has-update{height:auto;min-height:40px;padding-top:7px;padding-bottom:7px}
+.row.has-update .rtitle{white-space:normal;line-height:1.35}
+.row-mode{display:flex;align-items:center;gap:5px;color:#766ad5}
+.update-badge{flex:none;color:#8b4b06;background:#fff1d9;border:1px solid #efcc94;border-radius:5px;padding:1px 4px;font-size:10px;font-weight:700;line-height:1.4}
+.mode-marks{display:flex;flex:none;gap:4px}
+.mode-marks span{display:flex;align-items:center;gap:2px;font-size:10px;border:1px solid #d7dce7;border-radius:3px;padding:0 4px;color:#687389;line-height:1.5}
+.mode-marks .met{background:#dcf5e9;border-color:#91d9b9;color:#13794f}
 .none{text-align:center;color:var(--muted);font-size:13px;margin:32px 0}
 .none button{display:block;margin:10px auto;color:var(--p)}
 #work{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:minmax(480px,1fr);flex:1;gap:var(--gap);padding:var(--gap);min-width:0;min-height:0;overflow:auto;scroll-padding:var(--gap)}
@@ -80,6 +90,15 @@ input::placeholder,textarea::placeholder{color:#8c97ac}
 .panel{background:white;border:1px solid #e2e6f0;border-radius:14px;box-shadow:0 2px 4px #23376906,0 1px 2px #23376905;overflow:hidden;display:flex;flex-direction:column;min-height:0;min-width:0}
 .tabs{height:54px;flex:none;padding:0 18px 0 22px;gap:20px;border-bottom:1px solid var(--line)}
 .tab{font-size:14px;padding:0 2px}
+#tabs .update-button{height:30px;padding:0 9px;color:#8b4b06;background:#fffaf0;border-color:#efcc94;flex:none;font-size:12px}
+#tabs:has(.update-button){gap:8px;padding:0 10px}
+#tabs:has(.update-button) .tab svg{display:none}
+.update-changes{border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:10px 12px;margin-bottom:14px}
+.update-changes h3{font-size:13px;margin:0 0 6px;color:#414c66}
+.update-change{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;font-size:13px;line-height:1.65}
+.update-change+.update-change{margin-top:7px}
+.update-change b{font-size:12px;color:var(--muted)}
+.update-warning{background:#fff5e5;border:1px solid #eed3a6;border-radius:8px;padding:12px;color:#704707}
 #star{display:flex}
 #star svg{width:20px;height:20px}
 .showSide,#shade{display:none}
@@ -225,7 +244,7 @@ select{width:100%;padding:0 10px;background:white}
 @media(min-width:1600px){:root{--head:74px}p{font-size:16px}article{padding:30px 36px}.row{font-size:14px;height:43px}.chapter{font-size:14px}.tabs{height:58px}h3{margin-top:28px}.pair .block{padding:15px 17px}}
 @media(max-width:1310px){.brand span{display:none}.tabs{gap:14px;padding:0 14px}.tab{font-size:13px}.row{font-size:13px;gap:8px}p{font-size:14px}.chapter{gap:5px}.track{width:70px}}
 @media(max-width:1100px){
-  aside{position:fixed;z-index:5;inset:0 auto 0 0;display:none;width:min(320px,90vw)}
+  aside{position:fixed;z-index:5;inset:0 auto 0 0;display:none;width:min(342px,90vw)}
   .drawer aside,.drawer #shade,.showSide{display:flex}
   #shade{position:fixed;inset:0;z-index:4;background:#13193155}
   header{padding:0 15px;gap:12px}nav{gap:14px}#summary .track{display:none}

@@ -16,6 +16,8 @@
 <script id="runtime" type="application/octet-stream">%%RUNTIME%%</script>
 <script>
 const BANK=%%QUESTIONS%%, CHAPTERS=%%CHAPTERS%%, WEIGHTS=%%WEIGHTS%%
+const PREVIOUS=%%PREVIOUS%%
+const COMPATIBLE_UPDATES=new Set(%%COMPATIBLE_UPDATES%%)
 const PYTHON_VERSION=%%PYTHON_VERSION%%
 let runtimePromise
 function runtimeURL(){

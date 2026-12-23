@@ -22,6 +22,7 @@ PACKAGES = {"demo": ["1.0", "2.0"], "sample": ["1.0", "2.0"],
 class Terminal:
     def __init__(self, config):
         self.id = config["id"]
+        self.revision = config.get("revision", 1)
         self.mode = config["mode"]
         self.files = config["files"]
         self.setup = config["setup"]
@@ -144,7 +145,7 @@ class Terminal:
         elif path == "check.py" and self.active == ".venv" and output.splitlines()[0] != sys.base_prefix:
             self.advance(3)
         elif path == "words.py" and data.removesuffix("\n") == self.files["note.txt"] and output == "Note 3":
-            self.advance(2)
+            self.advance(1 if self.revision >= 2 else 2)
         return output
 
     def tests(self, args):
@@ -263,7 +264,7 @@ class Terminal:
             args[0] = args[0].removeprefix("./")
             if args[0] not in self.files:
                 raise ValueError("ファイルが見つかりません。ls で名前を確認してください。")
-            if args[0] == "note.txt":
+            if args[0] == "note.txt" and self.revision == 1:
                 self.advance(1)
             return self.files[args[0]]
         if cmd == "echo":

@@ -44,10 +44,48 @@ const ib=(act,name,label,extra='')=>'<button class="iconbtn '+extra+'" data-do="
 const logo='<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path fill="#4738cd" d="M3 24l17-9 17 9v6L20 39 3 30z"/><path fill="#8f88ff" d="M3 16l17-9 17 9v6l-17 9-17-9z"/><path fill="#6153ef" d="M3 10l17-9 17 9v4l-17 9-17-9z"/><path d="m15 8-5 3 5 3m10-6 5 3-5 3m-3-8-4 10" fill="none" stroke="white" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/></svg>'
 const pythonMark='<svg width="21" height="21" viewBox="0 0 32 32" aria-hidden="true"><path fill="#6bb5f5" d="M16 1c-7 0-7 2-7 7h8v1H6c-7 0-7 14 0 14h2v-4c0-3 2-4 5-4h7c2 0 3-2 3-4V5c0-3-3-4-7-4Z"/><path fill="#ffda65" d="M16 31c7 0 7-2 7-7h-8v-1h11c7 0 7-14 0-14h-2v4c0 3-2 4-5 4h-7c-2 0-3 2-3 4v6c0 3 3 4 7 4Z"/><g fill="#1b2032"><circle cx="13" cy="5" r="1.3"/><circle cx="19" cy="27" r="1.3"/></g></svg>'
 const illustration='<svg viewBox="0 0 136 79" width="130" height="75" aria-hidden="true"><ellipse cx="68" cy="69" rx="42" ry="4" fill="#eff0fc"/><path d="M20 22h9m-4.5-4.5v9m79 26h10m-5-5v10" stroke="#b9b3ff" stroke-width="2" stroke-linecap="round"/><circle cx="111" cy="14" r="3" fill="#ddd9ff"/><circle cx="17" cy="50" r="2.5" fill="#d5d0ff"/><rect x="41" y="11" width="63" height="46" rx="7" transform="rotate(9 72 34)" fill="#dcd9ff"/><rect x="33" y="16" width="63" height="46" rx="7" fill="#f4f3ff" stroke="#968df3" stroke-width="2"/><path d="M33 28h63" stroke="#b7b1ff" stroke-width="1.6"/><path d="M41 22h.1m5 0h.1m5 0h.1" stroke="#a39bfa" stroke-width="3" stroke-linecap="round"/><path d="m48 37 8 7-8 7m15 0h12" stroke="#7167e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
-const key='pydeck-progress-v1', defaults=()=>({last:1,drafts:{},stars:[],history:[],solved:[],recent:{},font:15,wrap:true})
+const key='pydeck-progress-v1', defaults=()=>({last:1,drafts:{},stars:[],history:[],solved:[],recent:{},font:15,wrap:true,revisions:{},modeSolved:{}})
 let state=defaults(),saved=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{saved=false}
-let q=BANK[state.last-1]||BANK[0], cm, result=null, tab='lesson', lower='result', inputText='', timer, job=null, selected=0, compact=false, filter='all', search='', chapterFilter=0
+function migrateProgress(progress){
+ const revisions=progress.revisions||{}
+ const modeSolved=progress.modeSolved||{}
+ for(const item of BANK){
+   const id=item.id
+   const carryLegacy=COMPATIBLE_UPDATES.has(id)&&revisions[id]!==item.revision
+   if(carryLegacy){
+     // A compatible update keeps all of the learner's existing progress.
+     revisions[id]=item.revision
+   }
+   if(PREVIOUS[id]&&![1,item.revision].includes(revisions[id])){
+     revisions[id]=progress.solved.includes(id)?1:item.revision
+     if(revisions[id]===item.revision){
+       // Old unfinished drafts remain editable; the revision's tests apply.
+       delete progress.recent[id]
+       delete modeSolved[id]
+     }
+   }
+   if(item.lab&&progress.solved.includes(id)){
+     const revision=revisions[id]||item.revision
+     const completed=new Set(modeSolved[id]||[])
+     for(const record of progress.history){
+       const recordRevision=record.revision||1
+       if(record.id===id&&record.verdict==='AC'&&(recordRevision===revision||carryLegacy&&recordRevision===1))
+         completed.add(record.kind==='lab'?'lab':'code')
+     }
+     if(completed.size)modeSolved[id]=[...completed]
+   }
+ }
+ progress.revisions=revisions
+ progress.modeSolved=modeSolved
+ return progress
+}
+migrateProgress(state)
+function activeQuestion(id){
+ return state.revisions[id]===1&&PREVIOUS[id]?PREVIOUS[id]:BANK[id-1]
+}
+const hasUpdate=id=>!!PREVIOUS[id]&&!COMPATIBLE_UPDATES.has(id)&&state.revisions[id]===1
+let q=activeQuestion(state.last)||activeQuestion(1), cm, result=null, tab='lesson', lower='result', inputText='', timer, job=null, selected=0, compact=false, filter='all', search='', chapterFilter=0
 let folded=new Set(),sideWidth=matchMedia('(max-width:1100px)')
 const layoutKey='pydeck-layout-v1'
 let stackedScroll=0
@@ -114,7 +152,7 @@ function progress(){
  $('#summary').innerHTML='<span class="total">正解 <b>'+counts()+'</b><span>/ 100 問</span></span><span class="track"><i style="width:'+counts()+'%"></i></span>'
 }
 function filtered(){
- return BANK.filter(p=>
+ return BANK.map(item=>activeQuestion(item.id)).filter(p=>
   (!chapterFilter||p.ch===chapterFilter)&&
   (!search||['q'+num(p.id),p.title,p.topic,CHAPTERS[p.ch],p.body,p.given,p.out,p.explain,p.lesson.title,p.lesson.points,p.lesson.basics,p.lesson.detail,p.lab&&('操作演習 '+labName(p.lab)+' '+p.lab.title+' '+p.lab.topic+' '+p.lab.task+' '+p.lab.goals.join(' '))].join(' ').toLowerCase().includes(search))&&
   ({all:true,new:!status(p.id),retry:status(p.id)&&status(p.id)!=='AC',solved:isSolved(p.id),star:starred(p.id),lab:!!p.lab})[filter])
@@ -134,7 +172,7 @@ function list(reveal=false){
     if(!collapsed)for(let p of qs){
       const mark=status(p.id)
       const name=p.lab?.title||p.title
-      html+='<button data-do="open:'+p.id+'" title="'+esc(p.lab?labName(p.lab)+'　'+name:name)+'" class="row '+(q.id===p.id?'selected':'')+'"><span class="mark '+(mark?'filled '+mark:'')+'">'+(mark?icon(mark==='AC'?'check':'x',12):'')+'</span><span class="num">'+num(p.id)+'</span><span class="rtitle">'+esc(name)+'</span>'+(p.lab?icon('terminal',15):'')+(starred(p.id)?icon('bookmark',13):'')+'</button>'
+      html+='<button data-do="open:'+p.id+'" title="'+esc((p.lab?labName(p.lab)+'　'+name+'　'+modeSummary(p.id):name)+(hasUpdate(p.id)?'　更新版あり':''))+'" class="row '+(q.id===p.id?'selected ':'')+(p.lab?'lab-row ':'')+(hasUpdate(p.id)?'has-update':'')+'"><span class="mark '+(mark?'filled '+mark:'')+'">'+(mark?icon(mark==='AC'?'check':'x',12):'')+'</span><span class="num">'+num(p.id)+'</span><span class="row-text"><span class="row-title-line"><span class="rtitle">'+esc(name)+'</span>'+(hasUpdate(p.id)?'<span class="update-badge" aria-label="更新版あり">Update!</span>':'')+'</span>'+(p.lab?'<span class="row-mode">'+icon('terminal',13)+modeMarks(p.id)+'</span>':'')+'</span>'+(starred(p.id)?icon('bookmark',13):'')+'</button>'
     }
  }
  $('#list').innerHTML=html||'<div class="none">該当する問題はありません<button data-do="clear">絞り込みを解除</button></div>'
@@ -143,7 +181,7 @@ function list(reveal=false){
 function openProblem(id,reveal=true,preferLab=true){
  terminal?.dispose();terminal=null
  if(job){stop()}
- q=BANK[id-1];state.last=id
+ q=activeQuestion(id);state.last=id
  folded.delete(String(q.ch))
  tab=state.drafts[id]!=null||status(id)?'problem':'lesson'
  lower='result';result=null;inputText='';selected=0;compact=false
@@ -156,6 +194,70 @@ function openProblem(id,reveal=true,preferLab=true){
  cm.setCursor(cm.lastLine(),0);cm.refresh()
  setLabMode(preferLab&&!!q.lab)
  updateSave();progress();list(reveal||id>1);problem();renderOutput();persist()
+ if(hasUpdate(id))showUpdate()
+}
+function modeCompleted(id,mode){return (state.modeSolved[id]||[]).includes(mode)}
+function modeStatus(id,mode){
+ if(modeCompleted(id,mode))return '正解'
+ if(isSolved(id)&&!(state.modeSolved[id]||[]).length)return '記録なし'
+ return '未正解'
+}
+function modeSummary(id){return '操作 '+modeStatus(id,'lab')+'、コード '+modeStatus(id,'code')}
+function modeMarks(id){
+ return '<span class="mode-marks" aria-label="'+modeSummary(id)+'">'+['lab','code'].map(mode=>'<span class="'+(modeCompleted(id,mode)?'met':'')+'" title="'+(mode==='lab'?'操作':'コード')+' '+modeStatus(id,mode)+'">'+(mode==='lab'?'操作':'コード')+(modeCompleted(id,mode)?icon('check',10):'')+'</span>').join('')+'</span>'
+}
+function updateChanges(id){
+ const before=PREVIOUS[id], after=BANK[id-1]
+ const different=(a,b)=>JSON.stringify(a)!==JSON.stringify(b)
+ const changes=(previous,current,groups)=>groups
+   .filter(([,fields])=>fields.some(field=>different(previous?.[field],current?.[field])))
+   .map(([label])=>label)
+ const code=changes(before,after,[
+   ['基礎知識',['lesson']],
+   ['題名・テーマ',['title','topic','level']],
+   ['問題文',['body']],
+   ['入出力形式・条件',['fmt','given','out']],
+   ['初期コード',['starter']],
+   ['ヒント',['hint']],
+   ['解答・解説',['solution','explain']]
+ ])
+ if(different(before.tests.slice(0,2),after.tests.slice(0,2)))code.push('入出力例')
+ if(different(before.tests.slice(2),after.tests.slice(2)))code.push('追加の採点ケース')
+ const operation=changes(before.lab,after.lab,[
+   ['基礎知識',['point','example','notes']],
+   ['題名・テーマ',['title','topic']],
+   ['課題・確認項目',['task','goals']],
+   ['練習環境',['mode','files','setup']],
+   ['ヒント',['hint']],
+   ['解答・解説',['solution','explain']]
+ ])
+ return [
+   {mode:'コード演習',changes:code},
+   {mode:'操作演習',changes:operation}
+ ].filter(row=>row.changes.length)
+}
+function showUpdate(){
+ if(!hasUpdate(q.id))return
+ const summary=updateChanges(q.id).map(row=>
+   '<div class="update-change"><b>'+row.mode+'</b><span>'+row.changes.join('、')+'</span></div>').join('')
+ dialog('問題のアップデート',
+   '<p><strong>Q'+num(q.id)+' に更新版があります。</strong></p>'+
+   '<section class="update-changes" aria-label="更新内容"><h3>更新内容</h3>'+summary+'</section>'+
+   '<p class="update-warning">この問題の正解済みの記録と下書きはリセットされます。過去の提出履歴と他の問題の記録は残ります。</p>'+
+   '<div class="mfoot"><span class="grow"></span><button class="btn" data-do="close">今はしない</button><button class="btn primary" data-do="accept-update">アップデートする</button></div>')
+}
+function acceptUpdate(){
+ const id=q.id
+ if(!hasUpdate(id))return
+ const wasLab=labMode
+ state.revisions[id]=BANK[id-1].revision
+ state.solved=state.solved.filter(n=>n!==id)
+ delete state.recent[id]
+ delete state.drafts[id]
+ delete state.modeSolved[id]
+ closeDialog()
+ openProblem(id,true,wasLab)
+ toast('更新版に切り替えました')
 }
 function navTab(action,which,txt,sym,current){
  return '<button class="tab '+(which===current?'active':'')+'" aria-pressed="'+(which===current)+'" data-do="'+action+':'+which+'">'+icon(sym,17)+txt+'</button>'
@@ -208,7 +310,7 @@ function problem(){
  $('#work').scrollTo(0,0)
  $('#tabs').innerHTML='<span class="showSide">'+ib('side','side','問題一覧を開く')+'</span>'+
    navTab('tab','lesson','基礎知識','book',tab)+navTab('tab','problem','問題文','file',tab)+navTab('tab','answer','解答・解説','bulb',tab)+
-   '<span class="grow"></span><span id="star">'+ib('star','bookmark','ブックマーク')+'</span>'
+   '<span class="grow"></span>'+(hasUpdate(q.id)?'<button class="btn update-button" data-do="update">'+icon('reset',15)+'アップデート</button>':'')+'<span id="star">'+ib('star','bookmark','ブックマーク')+'</span>'
  star()
  const current=labMode?q.lab:q
  document.title='Q'+num(q.id)+' '+current.title+' | PyDeck'
@@ -307,10 +409,18 @@ function readCode(editor){
 }
 function saveSubmission(record){
  const {id,verdict}=record
+ record.revision=activeQuestion(id).revision
  state.history.unshift(record)
  state.history=state.history.slice(0,150)
  state.recent[id]=verdict
- if(verdict==='AC'&&!isSolved(id))state.solved.push(id)
+ if(verdict==='AC'){
+   if(!isSolved(id))state.solved.push(id)
+   if(activeQuestion(id).lab){
+     const mode=record.kind==='lab'?'lab':'code'
+     state.modeSolved[id]=[...new Set([...(state.modeSolved[id]||[]),mode])]
+     labSwitch()
+   }
+ }
  persist();progress();list()
  if(verdict==='AC'&&!$('.done'))$('.metadata').insertAdjacentHTML('beforeend','<span class="done">'+icon('passed',15)+'正解済み</span>')
 }
@@ -442,15 +552,18 @@ function stats(){
  }).join('')+'<p class="muted">一度でも正解した問題は正解数に含まれます。その後の提出で間違えると、再び正解するまで「要復習」にも表示されます。章名を選ぶと、その章の問題を開けます。</p>','wide')
 }
 function history(){
- dialog('提出履歴','<p class="muted">提出したコードや端末の操作と判定結果を新しい順に最大 150 件保存します。「テスト実行」の結果は履歴に残りません。</p>'+(state.history.length?state.history.map((r,i)=>'<button class="submission" data-do="detail:'+i+'">'+badge(r.verdict)+'<div><b>Q'+num(r.id)+'　'+esc(recordTitle(r))+'</b><small>'+new Date(r.ts).toLocaleString('ja-JP')+'　'+(r.kind==='lab'?'操作演習':'コード演習')+'　'+r.ok+' / '+r.total+' 件成功</small></div>'+icon('right',16)+'</button>').join(''):'<div class="empty">'+illustration+'<b>まだ提出はありません</b>「提出する」を押すと、ここに履歴が表示されます。</div>'),'wide')
+ dialog('提出履歴','<p class="muted">提出したコードや端末の操作と判定結果を新しい順に最大 150 件保存します。「テスト実行」の結果は履歴に残りません。</p>'+(state.history.length?state.history.map((r,i)=>'<button class="submission" data-do="detail:'+i+'">'+badge(r.verdict)+'<div><b>Q'+num(r.id)+'　'+esc(recordTitle(r))+'</b><small>'+new Date(r.ts).toLocaleString('ja-JP')+'　'+(r.kind==='lab'?'操作演習':'コード演習')+'　'+r.ok+' / '+r.total+' 件成功'+recordEdition(r)+'</small></div>'+icon('right',16)+'</button>').join(''):'<div class="empty">'+illustration+'<b>まだ提出はありません</b>「提出する」を押すと、ここに履歴が表示されます。</div>'),'wide')
+}
+function recordEdition(r){
+ return PREVIOUS[r.id]?'　'+((r.revision||1)===1?'旧版':'更新版'):''
 }
 function recordTitle(r){
- const item=BANK[r.id-1]
+ const item=(r.revision||1)===1&&PREVIOUS[r.id]?PREVIOUS[r.id]:BANK[r.id-1]
  return r.kind==='lab'&&item.lab?item.lab.title:item.title
 }
 function detail(i){
  const r=state.history[i]
- dialog('Q'+num(r.id)+'　'+esc(recordTitle(r)),'<div class="verdict">'+badge(r.verdict)+labels[r.verdict]+'　'+r.ok+'/'+r.total+' 件成功</div><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy',r.kind==='lab'?'操作履歴をコピー':'提出コードをコピー')+'</div><div class="mfoot"><button data-do="history">'+icon('left',15)+'履歴へ</button><div class="grow"></div><button class="btn primary" data-do="open:'+r.id+'" data-mode="'+(r.kind==='lab'?'lab':'code')+'">問題を開く</button></div>','wide')
+ dialog('Q'+num(r.id)+'　'+esc(recordTitle(r)),'<div class="verdict">'+badge(r.verdict)+labels[r.verdict]+'　'+r.ok+'/'+r.total+' 件成功'+recordEdition(r)+'</div><div class="block solution"><pre class="cm-s-pydeck"></pre>'+ib('copy','copy',r.kind==='lab'?'操作履歴をコピー':'提出コードをコピー')+'</div><div class="mfoot"><button data-do="history">'+icon('left',15)+'履歴へ</button><div class="grow"></div><button class="btn primary" data-do="open:'+r.id+'" data-mode="'+(r.kind==='lab'?'lab':'code')+'">問題を開く</button></div>','wide')
  if(r.kind==='lab')$('#modal pre').textContent=r.code||'操作なし'
  else CodeMirror.runMode(r.code,'python',$('#modal pre'))
 }
@@ -460,6 +573,7 @@ function help(){
  '<p>「基礎知識」でコード例と出力を見比べながら文法を学べます。「例を試す」を押すと、解答の下書きを残したままコード例を書き換えて実行できます。実行結果は提出履歴に残りません。</p>'+
  '<p>端末の印が付いた 11 問では「操作演習」が開きます。端末に 1 行ずつ入力し、操作の確認欄にチェックが付いたら提出してください。仮想環境と pip の操作はブラウザー内で再現します。パソコンの設定やファイルには影響しません。問題を移ると端末は初期状態に戻ります。</p>'+
  '<p>操作で解ける問題を探すには、問題一覧の絞り込みで「操作演習」を選んでください。「コード演習」に切り替えると、同じ分野の入出力問題にも挑戦できます。どちらで正解しても 1 問として数えます。</p>'+
+ '<p>旧版の解答例で引き続き正解できる問題は自動で更新され、正解済みの記録と下書きが残ります。解答の変更が必要な正解済みの問題には「Update!」が表示されます。アップデートを選ぶと、その問題の正解済みの記録と下書きがリセットされます。「今はしない」で旧版を使い続け、タブの右側からいつでも更新できます。</p>'+
  '<p>コードを書く問題では「問題文」で入出力の形式を確認し、main.py に解答を書いてください。最初に表示されたコードは書き換えて構いません。input() などで入力を読み取り、print() で答えだけを出力します。</p>'+
  '<h4>2　コードを試して提出する</h4><p>コード演習では「テスト実行」を押すと、2 つの入力例でコードを試せます。自分で値を指定するには「カスタム入力」を開いてください。どちらも Ctrl + Enter で実行できます。</p>'+
  '<p>「提出する」を押すと、入力例に加えてほかの入力でも採点し、結果を提出履歴に保存します。採点では標準出力の末尾の改行を 1 つだけ取り除き、残りが期待する出力と完全に一致するかを調べます。指定の文法を使ったかどうかは採点しません。</p>'+
@@ -485,8 +599,12 @@ async function restore(e){
    if(app!=='PyDeck-v1'||!id(p.last)||!ids(p.stars)||!ids(p.solved)||!Number.isInteger(p.font)||p.font<12||p.font>24||typeof p.wrap!=='boolean')throw Error()
    if(!Array.isArray(p.history)||p.history.length>150||!p.history.every(r=>id(r.id)&&validState(r.verdict)&&typeof r.code==='string'&&Number.isInteger(r.ts)&&Number.isInteger(r.ok)&&Number.isInteger(r.total)))throw Error()
    if(![p.drafts,p.recent].every(obj=>obj&&obj.constructor===Object&&Object.keys(obj).every(k=>id(+k)))||!Object.values(p.drafts).every(x=>typeof x==='string')||!Object.values(p.recent).every(validState))throw Error()
+   const objectMap=obj=>obj&&obj.constructor===Object&&Object.keys(obj).every(k=>id(+k))
+   if(p.revisions!==undefined&&(!objectMap(p.revisions)||!Object.entries(p.revisions).every(([k,v])=>PREVIOUS[k]&&[1,BANK[k-1].revision].includes(v))))throw Error()
+   if(p.modeSolved!==undefined&&(!objectMap(p.modeSolved)||!Object.entries(p.modeSolved).every(([k,v])=>BANK[k-1].lab&&Array.isArray(v)&&v.every(m=>['lab','code'].includes(m)))))throw Error()
+   if(!p.history.every(r=>r.revision===undefined||[1,BANK[r.id-1].revision].includes(r.revision)))throw Error()
    if(!confirm('読み込むと、現在の学習データ（進捗や下書きなど）がファイルの内容に置き換わります。読み込みますか？'))return
-   state=p;closeDialog();openProblem(p.last);toast('学習データを読み込みました')
+   state=migrateProgress(p);closeDialog();openProblem(p.last);toast('学習データを読み込みました')
  }catch{alert('PyDeck から書き出した有効な JSON ファイルを選んでください。')}
 }
 
@@ -508,6 +626,8 @@ document.addEventListener('click',async e=>{
  const [act,arg]=btn.dataset.do.split(':')
  switch(act){
  case 'close':closeDialog();break
+ case 'update':showUpdate();break
+ case 'accept-update':acceptUpdate();break
  case 'exercise':
    tab='problem';problem()
    if($('#work').classList.contains('stacked')||$('#work').scrollWidth>$('#work').clientWidth)$('#tabs .active').focus({preventScroll:true})
@@ -544,6 +664,7 @@ document.addEventListener('click',async e=>{
       document.body.classList.remove('drawer')
       if(btn.dataset.mode){setLabMode(btn.dataset.mode==='lab');tab='problem';problem()}
       $('#work').scrollTo(0,0)
+      if(hasUpdate(q.id))showUpdate()
     }else openProblem(+arg,true,btn.dataset.mode!=='code')
     break
  case 'tab':

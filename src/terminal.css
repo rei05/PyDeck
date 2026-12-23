@@ -2,6 +2,8 @@
 #modeSwitch{display:flex;border-radius:9px;background:#f2f4fa;margin:14px 20px 0;padding:4px;gap:4px;flex:none}
 #modeSwitch button{height:32px;font-size:13px;flex:1;color:#65718a;border-radius:6px}
 #modeSwitch [aria-pressed=true]{color:var(--p);background:#fff;box-shadow:0 1px 4px #2337691a}
+#modeSwitch .mode-status{font-size:11px;color:#687389;padding:2px 5px;border-radius:4px;background:#e9edf4}
+#modeSwitch .mode-status.met{background:#dcf5e9;color:#13794f}
 .row>svg{flex:none}
 .lab-files{display:grid;gap:10px;min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .lab-example{padding:14px 16px}

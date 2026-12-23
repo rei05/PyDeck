@@ -61,7 +61,8 @@ details pre{margin-top:12px;padding:16px 22px;background:#1b2137;color:#f5f5fc}
 <div id="topics"><a href="#q1">第1章　Pythonの特徴（3）</a><a href="#q4">第2章　インタープリタの使い方（2）</a><a href="#q6">第3章　数値・文字列・リスト（15）</a><a href="#q21">第4章　制御構造と関数（23）</a><a href="#q44">第5章　データ構造（17）</a><a href="#q61">第6章　モジュール（5）</a><a href="#q66">第7章　入出力（3）</a><a href="#q69">第8章　エラーと例外（10）</a><a href="#q79">第9章　クラス（5）</a><a href="#q84">第10章　標準ライブラリ（10）</a><a href="#q94">第11章　標準ライブラリ応用（2）</a><a href="#q96">第12章　仮想環境とパッケージ（3）</a><a href="#q99">第14章　対話環境と履歴（2）</a></div><div class="row"><input type="search" id="search" placeholder="番号・キーワードで絞り込み" aria-label="絞り込み"><span id="count">100 問</span></div></section><article id="q1">
 <div class="tag"><span>Q001</span>第1章　Pythonの特徴<b>print()</b></div>
 <h2>はじめてのあいさつ</h2>
-<div class="task"><b>課題</b><p class="format">入力された名前を使って、<code>Hello, 名前!</code> の形であいさつを 1 行で出力してください。</p></div>
+<div class="task"><b>課題</b><p class="format">入力された名前を使って、<code>Hello, 名前!</code> の形であいさつを 1 行で出力してください。
+変数に入った名前を文字列に組み込み、変数名と変数の値の違いを確かめます。</p></div>
 <h3>入力形式</h3><pre>name</pre><p><code>name</code> は英字 1〜30 文字の名前です。</p>
 <h3>出力形式</h3><p class="format">カンマの後に半角スペースを 1 つ入れ、名前の直後に半角の <code>!</code> を付けます。</p>
 <div class="grid"><div><small>入力例 1</small><pre>Alice</pre></div><div><small>出力例 1</small><pre>Hello, Alice!</pre></div><div><small>入力例 2</small><pre>Taro</pre></div><div><small>出力例 2</small><pre>Hello, Taro!</pre></div></div>
@@ -88,7 +89,8 @@ print(s * 2)</pre><p>最初の s は文字列なので、s * 2 は同じ文字�
 <article id="q3">
 <div class="tag"><span>Q003</span>第1章　Pythonの特徴<b>組み込み関数</b></div>
 <h2>点数をまとめて集計</h2>
-<div class="task"><b>課題</b><p class="format">全員の点数から、最高点・最低点・合計点を求めて出力してください。</p></div>
+<div class="task"><b>課題</b><p class="format">全員の点数から、最高点・最低点・合計点を求めて出力してください。
+用意されたリストに 3 種類の組み込み関数を使ってみましょう。</p></div>
 <h3>入力形式</h3><pre>s1 s2 ...</pre><p>1〜20 人分の点数が空白区切りで 1 行に並びます。各点数は 0〜100 の整数です。</p>
 <h3>出力形式</h3><p class="format">最高点、最低点、合計点の順に、空白で区切って 1 行で出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>70 85 60</pre></div><div><small>出力例 1</small><pre>85 60 215</pre></div><div><small>入力例 2</small><pre>42</pre></div><div><small>出力例 2</small><pre>42 42 42</pre></div></div>
@@ -99,10 +101,10 @@ print(max(scores), min(scores), sum(scores))</pre><p>split() で入力を区切�
 <article id="q4">
 <div class="tag"><span>Q004</span>第2章　インタープリタの使い方<b>repr()</b></div>
 <h2>対話モードでの表示</h2>
-<div class="task"><b>課題</b><p class="format">同じ文字列を、引用符を付けた形と付けない形で 1 行ずつ出力してください。
-対話モードで値を確認したときと、<code>print()</code> で表示したときの違いを再現します。</p></div>
-<h3>入力形式</h3><pre>s</pre><p><code>s</code> は英字と単語の間の空白からなる 1〜30 文字の文字列です。</p>
-<h3>出力形式</h3><p class="format">1 行目　<code>s</code> をシングルクォートで囲んだ文字列
+<div class="task"><b>課題</b><p class="format">同じ文字列を、値を確認するための表現と、文字列の中身の形で 1 行ずつ出力してください。
+<code>repr()</code> を使って、引用符を含む値の表現も確かめます。先に操作演習で実際の表示を試せます。</p></div>
+<h3>入力形式</h3><pre>s</pre><p>文字列 s は英字、空白、引用符（シングルまたはダブル）からなる 1〜30 文字です。</p>
+<h3>出力形式</h3><p class="format">1 行目　<code>repr(s)</code> の戻り値
 2 行目　<code>s</code> の中身だけ</p>
 <div class="grid"><div><small>入力例 1</small><pre>Python</pre></div><div><small>出力例 1</small><pre>&#x27;Python&#x27;
 Python</pre></div><div><small>入力例 2</small><pre>hello world</pre></div><div><small>出力例 2</small><pre>&#x27;hello world&#x27;
@@ -110,13 +112,14 @@ hello world</pre></div></div>
 <p class="hint"><b>ヒント　</b>オブジェクトの内容を確認するための文字列表現を返す組み込み関数があります。</p>
 <details><summary>解答例と解説</summary><pre>s = input()
 print(repr(s))
-print(s)</pre><p>対話モードでは通常、式の値を repr() の形式で表示します。文字列なら引用符も表示されます。一方、print(s) で表示するのは文字列の中身です。スクリプトに式だけを書いても、その値は表示されません。</p></details>
+print(s)</pre><p>repr() は値を確認するための文字列表現を返します。文字列に引用符が含まれる場合は、外側に使う引用符やエスケープの仕方が変わることもあります。対話モードで式だけを入力したときはこの形式で値が表示され、print(s) では文字列の中身が出力されます。</p></details>
 </article>
 <article id="q5">
 <div class="tag"><span>Q005</span>第2章　インタープリタの使い方<b>sys.argv</b></div>
 <h2>スクリプト名と引数の数</h2>
 <div class="task"><b>課題</b><p class="format">スクリプト名と、スクリプトに渡す引数の個数を出力してください。
-入力はコマンドの <code>python</code> より後の部分です。先頭のスクリプト名は引数に数えません。</p></div>
+入力はコマンドの <code>python</code> より後の部分です。先頭のスクリプト名は引数に数えません。
+ここでは起動時の並びを空白区切りの入力で再現します。引用符を使って空白を含む引数を渡す方法は操作演習で試せます。</p></div>
 <h3>入力形式</h3><pre>script.py arg1 ...</pre><p>先頭にスクリプト名、その後に 0〜10 個の引数が空白区切りで並びます。スクリプト名や各引数の中に空白は含まれません。</p>
 <h3>出力形式</h3><p class="format">1 行目　スクリプト名
 2 行目　引数の個数</p>
@@ -214,17 +217,23 @@ print(s[::-2])</pre><p>ステップが負のときは、開始位置を省略す
 </article>
 <article id="q13">
 <div class="tag"><span>Q013</span>第3章　数値・文字列・リスト<b>エスケープシーケンス</b></div>
-<h2>引用符と改行</h2>
-<div class="task"><b>課題</b><p class="format">英単語 <code>s</code> を、ダブルクォートで囲んだ形と丸括弧で囲んだ形で出力してください。</p></div>
+<h2>改行を含む文字列の長さ</h2>
+<div class="task"><b>課題</b><p class="format">英単語 <code>s</code> から、ダブルクォートで囲んだ単語と丸括弧で囲んだ単語を、改行文字でつないだ 1 つの文字列を作ってください。
+改行も文字数に含まれることを確認します。</p></div>
 <h3>入力形式</h3><pre>s</pre><p>長さ 1〜50 の英字列です。</p>
-<h3>出力形式</h3><p class="format">1 行目　<code>&quot;単語&quot;</code>
-2 行目　<code>(単語)</code></p>
-<div class="grid"><div><small>入力例 1</small><pre>cat</pre></div><div><small>出力例 1</small><pre>&quot;cat&quot;
-(cat)</pre></div><div><small>入力例 2</small><pre>A</pre></div><div><small>出力例 2</small><pre>&quot;A&quot;
+<h3>出力形式</h3><p class="format">1 行目　作った文字列の長さ
+2 行目　ダブルクォートで囲んだ単語
+3 行目　丸括弧で囲んだ単語</p>
+<div class="grid"><div><small>入力例 1</small><pre>cat</pre></div><div><small>出力例 1</small><pre>11
+&quot;cat&quot;
+(cat)</pre></div><div><small>入力例 2</small><pre>A</pre></div><div><small>出力例 2</small><pre>7
+&quot;A&quot;
 (A)</pre></div></div>
-<p class="hint"><b>ヒント　</b>文字列全体をシングルクォートで囲むと、内側にダブルクォートをそのまま書けます。</p>
+<p class="hint"><b>ヒント　</b>文字列の中に \n を書くと、改行 1 文字が入ります。</p>
 <details><summary>解答例と解説</summary><pre>s = input()
-print(f&#x27;&quot;{s}&quot;\n({s})&#x27;)</pre><p>解答例では文字列をシングルクォートで囲み、表示したいダブルクォートをその中に書きます。文字列リテラルの中の \n は改行 1 文字を表します。print() を 2 回に分けても構いません。</p></details>
+text = &#x27;&quot;&#x27; + s + &#x27;&quot;\n(&#x27; + s + &#x27;)&#x27;
+print(len(text))
+print(text)</pre><p>文字列を作ってから len() で長さを調べます。表示上の行の区切りである改行も、文字列の中では 1 文字です。外側をシングルクォートにすればダブルクォートをそのまま書けます。</p></details>
 </article>
 <article id="q14">
 <div class="tag"><span>Q014</span>第3章　数値・文字列・リスト<b>文字列の不変性</b></div>
@@ -240,14 +249,19 @@ print(s[0].upper() + s[1:])</pre><p>str は一度作ると中身を変更でき�
 </article>
 <article id="q15">
 <div class="tag"><span>Q015</span>第3章　数値・文字列・リスト<b>split() と join()</b></div>
-<h2>区切り文字を変える</h2>
-<div class="task"><b>課題</b><p class="format">単語の区切りをすべてカンマ <code>,</code> からスラッシュ <code>/</code> に変えて出力してください。</p></div>
+<h2>単語の数と新しい区切り</h2>
+<div class="task"><b>課題</b><p class="format">カンマで区切られた単語をリストに分け、単語の個数と、スラッシュでつなぎ直した文字列を出力してください。</p></div>
 <h3>入力形式</h3><pre>s</pre><p>1〜10 個の英単語がカンマ <code>,</code> で区切られています。空の単語はありません。</p>
-<h3>出力形式</h3><p class="format">単語の順序を保ち、空白を入れずに 1 行で出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>cat,dog,bird</pre></div><div><small>出力例 1</small><pre>cat/dog/bird</pre></div><div><small>入力例 2</small><pre>one</pre></div><div><small>出力例 2</small><pre>one</pre></div></div>
-<p class="hint"><b>ヒント　</b>まずカンマで分割し、次にスラッシュでつなぎます。</p>
+<h3>出力形式</h3><p class="format">1 行目　単語の個数
+2 行目　単語を入力順にスラッシュでつないだ文字列</p>
+<div class="grid"><div><small>入力例 1</small><pre>cat,dog,bird</pre></div><div><small>出力例 1</small><pre>3
+cat/dog/bird</pre></div><div><small>入力例 2</small><pre>one</pre></div><div><small>出力例 2</small><pre>1
+one</pre></div></div>
+<p class="hint"><b>ヒント　</b>split() で単語を分け、そのリストを len() と join() に渡します。</p>
 <details><summary>解答例と解説</summary><pre>s = input()
-print(&quot;/&quot;.join(s.split(&quot;,&quot;)))</pre><p>s.split(&quot;,&quot;) は英単語のリストを返します。join() は区切り文字のメソッドなので、スラッシュでつなぐときは &quot;/&quot;.join(...) と書きます。ここでは s.replace(&quot;,&quot;, &quot;/&quot;) でも同じ結果になります。</p></details>
+parts = s.split(&quot;,&quot;)
+print(len(parts))
+print(&quot;/&quot;.join(parts))</pre><p>split() は文字列を分割してリストを作ります。len(parts) で個数を調べ、区切りにしたい文字列の join() に parts を渡すと、新しい区切りでつなぎ直せます。単語が 1 個なら区切りは入りません。</p></details>
 </article>
 <article id="q16">
 <div class="tag"><span>Q016</span>第3章　数値・文字列・リスト<b>str.count()</b></div>
@@ -284,8 +298,8 @@ print(*nums)</pre><p>通常のスライスへの代入では取り除く要素�
 <article id="q18">
 <div class="tag"><span>Q018</span>第3章　数値・文字列・リスト<b>リストの複製</b></div>
 <h2>コピーと参照</h2>
-<div class="task"><b>課題</b><p class="format">リストの末尾の整数を 1 増やし、変更前と変更後の要素を出力してください。
-変更前のリストをコピーしてから、元のリストの末尾を書き換えます。</p></div>
+<div class="task"><b>課題</b><p class="format">リストをコピーしてから、元のリストの末尾の整数を 1 増やしてください。
+変更した後で、コピーしたリストと変更後の元のリストを順に出力します。</p></div>
 <h3>入力形式</h3><pre>a1 a2 ...</pre><p>1〜20 個の整数（−100〜100）が空白区切りで与えられます。</p>
 <h3>出力形式</h3><p class="format">1 行目　変更前の要素を空白区切りで出力
 2 行目　変更後の要素を空白区切りで出力</p>
@@ -294,22 +308,23 @@ print(*nums)</pre><p>通常のスライスへの代入では取り除く要素�
 6</pre></div></div>
 <p class="hint"><b>ヒント　</b>before = nums と書くと、2 つの名前が同じリストを指します。</p>
 <details><summary>解答例と解説</summary><pre>nums = list(map(int, input().split()))
-before = nums[:]
+before = nums.copy()
 nums[-1] += 1
 print(*before)
-print(*nums)</pre><p>[:] や copy() を使うと、外側のリストだけが新しくなります。元のリストで末尾の整数を書き換えても、コピーの値は変わりません。ただし、リストが入れ子になっている場合、内側のリストは元のリストとコピーで共有されます。</p></details>
+print(*nums)</pre><p>copy() で別のリストを作ると、元のリストの末尾を書き換えてもコピーは変わりません。[:] でも外側のリストを複製できます。ただし、入れ子のリストでは内側の要素が共有されるため、浅いコピーになります。</p></details>
 </article>
 <article id="q19">
 <div class="tag"><span>Q019</span>第3章　数値・文字列・リスト<b>多重代入</b></div>
-<h2>2 つの値の交換</h2>
-<div class="task"><b>課題</b><p class="format">整数 <code>a</code> と <code>b</code> の値を入れ替え、交換後の値を出力してください。</p></div>
+<h2>交換できない代入文を直す</h2>
+<div class="task"><b>課題</b><p class="format">整数 <code>a</code> と <code>b</code> の値が入れ替わるように、初期コードの 2 つの代入文を多重代入に書き換えてください。
+入力と最後の print() はそのままにし、右辺を先に評価する仕組みを確かめます。</p></div>
 <h3>入力形式</h3><pre>a b</pre><p>−1000 ≦ a, b ≦ 1000 の整数です。</p>
 <h3>出力形式</h3><p class="format">交換後の <code>a</code>、<code>b</code> の順に空白で区切って 1 行で出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>3 8</pre></div><div><small>出力例 1</small><pre>8 3</pre></div><div><small>入力例 2</small><pre>-1 0</pre></div><div><small>出力例 2</small><pre>0 -1</pre></div></div>
-<p class="hint"><b>ヒント　</b>代入文の右辺に、入れ替える前の 2 つの値を並べます。</p>
+<p class="hint"><b>ヒント　</b>a = b を先に実行すると、もとの a の値は失われます。</p>
 <details><summary>解答例と解説</summary><pre>a, b = map(int, input().split())
 a, b = b, a
-print(a, b)</pre><p>a, b = b, a では先に右辺全体を評価してから、左辺の a と b に順番に代入します。a = b と b = a を 1 行ずつ実行すると、最初の代入で元の a の値が失われます。</p></details>
+print(a, b)</pre><p>a, b = b, a では右辺の 2 つの値を求めてから代入します。たとえば 3 8 を入力すると、書き換える前は 8 8、書き換えた後は 8 3 と出力されます。</p></details>
 </article>
 <article id="q20">
 <div class="tag"><span>Q020</span>第3章　数値・文字列・リスト<b>Unicode と UTF-8</b></div>
@@ -349,7 +364,10 @@ else:
 <div class="grid"><div><small>入力例 1</small><pre>0</pre></div><div><small>出力例 1</small><pre>Yes</pre></div><div><small>入力例 2</small><pre>8</pre></div><div><small>出力例 2</small><pre>No</pre></div></div>
 <p class="hint"><b>ヒント　</b>不等号を 2 つ並べて書けます。</p>
 <details><summary>解答例と解説</summary><pre>n = int(input())
-print(&quot;Yes&quot; if -5 &lt;= n &lt; 5 else &quot;No&quot;)</pre><p>a &lt;= x &lt; b は a &lt;= x and x &lt; b と同じ条件を表します。不等号をつなげた場合、中央の x を評価するのは 1 回だけです。この問題では −5 は範囲に含み、5 は含みません。</p></details>
+if -5 &lt;= n &lt; 5:
+    print(&#x27;Yes&#x27;)
+else:
+    print(&#x27;No&#x27;)</pre><p>a &lt;= x &lt; b は a &lt;= x and x &lt; b と同じ条件を表します。不等号をつなげた場合、中央の x を評価するのは 1 回だけです。この問題では −5 は範囲に含み、5 は含みません。</p></details>
 </article>
 <article id="q23">
 <div class="tag"><span>Q023</span>第4章　制御構造と関数<b>論理演算子 or</b></div>
@@ -364,14 +382,21 @@ print(name or &quot;Guest&quot;)</pre><p>x or y は x が真なら x 自身を�
 </article>
 <article id="q24">
 <div class="tag"><span>Q024</span>第4章　制御構造と関数<b>range()</b></div>
-<h2>0 から始まる偶数の列</h2>
-<div class="task"><b>課題</b><p class="format">0 以上 <code>n</code> 未満の偶数をすべて、小さい順に出力してください。</p></div>
+<h2>偶数とその 2 乗を順に表示する</h2>
+<div class="task"><b>課題</b><p class="format"><code>for</code> と <code>range()</code> を使い、0 以上 <code>n</code> 未満の偶数を小さい順に取り出してください。
+偶数を 1 つ取り出すたびに、その数と 2 乗した値を 1 行に表示します。</p></div>
 <h3>入力形式</h3><pre>n</pre><p>1 ≦ n ≦ 50 の整数です。</p>
-<h3>出力形式</h3><p class="format">0 から始め、空白で区切って 1 行で出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>7</pre></div><div><small>出力例 1</small><pre>0 2 4 6</pre></div><div><small>入力例 2</small><pre>6</pre></div><div><small>出力例 2</small><pre>0 2 4</pre></div></div>
-<p class="hint"><b>ヒント　</b>range() に開始値、終了値、増分をこの順に指定します。</p>
+<h3>出力形式</h3><p class="format">1 行に偶数とその 2 乗を空白区切りで出力します。</p>
+<div class="grid"><div><small>入力例 1</small><pre>7</pre></div><div><small>出力例 1</small><pre>0 0
+2 4
+4 16
+6 36</pre></div><div><small>入力例 2</small><pre>6</pre></div><div><small>出力例 2</small><pre>0 0
+2 4
+4 16</pre></div></div>
+<p class="hint"><b>ヒント　</b>range() の終了値は含まれません。print() は for の内側に書きます。</p>
 <details><summary>解答例と解説</summary><pre>n = int(input())
-print(*range(0, n, 2))</pre><p>range() が指定の終了値を含まないことに注意しましょう。n が偶数なら最後の値は n−2 です。* で展開して print() に渡すと、整数の間に空白が入ります。</p></details>
+for i in range(0, n, 2):
+    print(i, i ** 2)</pre><p>range(0, n, 2) は 0 から 2 ずつ増え、n の手前で終わります。for の内側の print() は取り出した数ごとに実行されます。外に移すと最後の数についてだけ表示します。</p></details>
 </article>
 <article id="q25">
 <div class="tag"><span>Q025</span>第4章　制御構造と関数<b>負のステップ</b></div>
@@ -495,30 +520,43 @@ print(subtotal(a, b) + 300)</pre><p>return は呼び出し元に値を返して�
 <div class="grid"><div><small>入力例 1</small><pre>ha</pre></div><div><small>出力例 1</small><pre>haha</pre></div><div><small>入力例 2</small><pre>go 3</pre></div><div><small>出力例 2</small><pre>gogogo</pre></div></div>
 <p class="hint"><b>ヒント　</b>関数を定義するときに、回数を表す引数のデフォルト値を指定します。</p>
 <details><summary>解答例と解説</summary><pre>parts = input().split()
+
 def repeat(word, count=2):
     return word * int(count)
 
-print(repeat(*parts))</pre><p>単語だけを渡すと、count にはデフォルト値の 2 が使われます。回数も入力された場合、split() で取り出した回数は文字列です。掛け算の前に int() で整数に変換します。</p></details>
+if len(parts) == 1:
+    print(repeat(parts[0]))
+else:
+    print(repeat(parts[0], parts[1]))</pre><p>単語だけを渡すと count のデフォルト値 2 が使われます。回数も入力されたら、第 2 引数にその値を渡します。回数は int() で整数に変換します。repeat(*parts) とも書けます。この引数の展開は Q034 で詳しく扱います。</p></details>
 </article>
 <article id="q33">
 <div class="tag"><span>Q033</span>第4章　制御構造と関数<b>キーワード専用引数</b></div>
-<h2>区切り記号の指定</h2>
-<div class="task"><b>課題</b><p class="format">2 つの単語を指定の記号でつなぐ関数を作り、つないだ文字列を出力してください。
-区切り記号 <code>sep</code> はキーワード引数で関数に渡します。</p></div>
+<h2>名前を付けたときだけ渡せる引数</h2>
+<div class="task"><b>課題</b><p class="format">2 つの単語を記号でつなぐ関数 <code>combine</code> を完成させてください。
+区切り記号 <code>mark</code> は、名前を付けたときだけ渡せる引数にします。用意した 2 通りの呼び出しを使います。</p></div>
 <h3>入力形式</h3><pre>left right sep</pre><p>2 つの英単語と記号 1 個（-、/、:）が空白区切りで並びます。</p>
-<h3>出力形式</h3><p class="format"><code>left</code> と <code>right</code> の間に記号を 1 つ入れ、空白を入れずに 1 行で出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>a b -</pre></div><div><small>出力例 1</small><pre>a-b</pre></div><div><small>入力例 2</small><pre>foo bar /</pre></div><div><small>出力例 2</small><pre>foo/bar</pre></div></div>
-<p class="hint"><b>ヒント　</b>関数を定義するときに、仮引数の並びの中で * を単独で書き、その後に mark を置きます。</p>
+<h3>出力形式</h3><p class="format">1 行目　記号でつないだ文字列
+2 行目　位置引数だけで呼び出せなかったことを表す <code>TypeError</code></p>
+<div class="grid"><div><small>入力例 1</small><pre>a b -</pre></div><div><small>出力例 1</small><pre>a-b
+TypeError</pre></div><div><small>入力例 2</small><pre>foo bar /</pre></div><div><small>出力例 2</small><pre>foo/bar
+TypeError</pre></div></div>
+<p class="hint"><b>ヒント　</b>定義の単独の * より後に mark を置きます。</p>
 <details><summary>解答例と解説</summary><pre>left, right, sep = input().split()
+
 def combine(a, b, *, mark):
     return a + mark + b
 
-print(combine(left, right, mark=sep))</pre><p>単独の * より後にある仮引数はキーワード専用です。解答例では mark=sep と書いて渡します。combine(left, right, sep) のように 3 つとも位置引数で渡すと TypeError が発生します。</p></details>
+print(combine(left, right, mark=sep))
+try:
+    print(combine(left, right, sep))
+except TypeError:
+    print(&quot;TypeError&quot;)</pre><p>単独の * より後の引数は名前を付けて渡す必要があります。1 回目は mark=sep なので成功します。2 回目は位置引数だけなので TypeError が発生します。用意した try と except は、第 8 章で学ぶ例外を処理してエラー名を表示するためのコードです。</p></details>
 </article>
 <article id="q34">
 <div class="tag"><span>Q034</span>第4章　制御構造と関数<b>*args</b></div>
 <h2>可変長引数の集計</h2>
-<div class="task"><b>課題</b><p class="format">整数を何個でも受け取れる関数を作り、整数の個数と合計を出力してください。</p></div>
+<div class="task"><b>課題</b><p class="format">整数を何個でも受け取れる関数を作り、整数の個数と合計を出力してください。
+関数を <code>report(5, 1, 2)</code> や <code>report(7)</code> のように呼び出せるように、位置引数をタプルにまとめて受け取ります。</p></div>
 <h3>入力形式</h3><pre>a1 a2 ...</pre><p>1〜20 個の整数（−100〜100）が空白区切りで与えられます。</p>
 <h3>出力形式</h3><p class="format">個数、合計の順に空白で区切って 1 行で出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>5 1 2</pre></div><div><small>出力例 1</small><pre>3 8</pre></div><div><small>入力例 2</small><pre>7</pre></div><div><small>出力例 2</small><pre>1 7</pre></div></div>
@@ -531,51 +569,57 @@ print(*report(*nums))</pre><p>呼び出し側の *nums はリストの各要素�
 </article>
 <article id="q35">
 <div class="tag"><span>Q035</span>第4章　制御構造と関数<b>**kwargs</b></div>
-<h2>キーワード引数の受け取り</h2>
-<div class="task"><b>課題</b><p class="format">商品の単価 <code>price</code> に個数 <code>count</code> を掛けて、代金を出力してください。
-<code>count</code> がなければ 1 個として計算します。<code>id</code> は計算に使いません。</p></div>
+<h2>キーワード引数から代金を計算する</h2>
+<div class="task"><b>課題</b><p class="format">名前を付けて渡された引数を辞書にまとめて受け取る関数 <code>cost</code> を完成させてください。
+<code>price</code> と <code>count</code> を使って代金を返します。<code>count</code> がなければ 1 個分とし、<code>id</code> は計算に使いません。</p></div>
 <h3>入力形式</h3><pre>key=value ...</pre><p><code>price</code> は必須です。<code>count</code> と <code>id</code> は省略できます。各キーは重複せず、値は 1〜999 の整数です。</p>
 <h3>出力形式</h3><p class="format">代金を整数で出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>price=50 count=2</pre></div><div><small>出力例 1</small><pre>100</pre></div><div><small>入力例 2</small><pre>price=7</pre></div><div><small>出力例 2</small><pre>7</pre></div></div>
-<p class="hint"><b>ヒント　</b>呼び出す側で辞書を ** で展開すると、関数ではキーワード引数を辞書にまとめて受け取れます。</p>
+<p class="hint"><b>ヒント　</b>info は辞書です。count がない場合の値を get() で指定できます。</p>
 <details><summary>解答例と解説</summary><pre>fields = input().split()
+data = dict(item.split(&quot;=&quot;) for item in fields)
+
 def cost(**info):
     return int(info[&quot;price&quot;]) * int(info.get(&quot;count&quot;, 1))
 
-data = dict(item.split(&quot;=&quot;) for item in fields)
-print(cost(**data))</pre><p>**info は受け取ったキーワード引数を辞書にまとめます。info.get(&quot;count&quot;, 1) は count がないときに 1 を返します。入力に id が含まれていても、代金の計算には使いません。</p></details>
+print(cost(**data))</pre><p>呼び出し側の **data は辞書の中身をキーワード引数に展開し、定義側の **info は受け取った引数を辞書にまとめます。price と count に入るのは文字列です。int() で整数に変換してから計算し、id は info に含まれていても代金に使いません。</p></details>
 </article>
 <article id="q36">
-<div class="tag"><span>Q036</span>第4章　制御構造と関数<b>可変なデフォルト値</b></div>
-<h2>毎回別のリストを返す関数</h2>
-<div class="task"><b>課題</b><p class="format">単語を 1 つだけ入れたリストを返す関数を作り、単語ごとに結果を出力してください。
-関数を呼び出すたびに空のリストを作り、受け取った単語だけを追加します。</p></div>
-<h3>入力形式</h3><pre>w1 w2 ...</pre><p>1〜15 個の英小文字の単語が空白区切りで与えられます。</p>
-<h3>出力形式</h3><p class="format">入力順に 1 行ずつ、Python のリスト表記で出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>a b</pre></div><div><small>出力例 1</small><pre>[&#x27;a&#x27;]
-[&#x27;b&#x27;]</pre></div><div><small>入力例 2</small><pre>cat</pre></div><div><small>出力例 2</small><pre>[&#x27;cat&#x27;]</pre></div></div>
-<p class="hint"><b>ヒント　</b>関数を呼び出すたびに空のリストを作るには、関数のどこに [] を書くとよいか考えてみましょう。</p>
-<details><summary>解答例と解説</summary><pre>words = input().split()
+<div class="tag"><span>Q036</span>第4章　制御構造と関数<b>可変なデフォルト引数</b></div>
+<h2>リストを渡したときと省いたとき</h2>
+<div class="task"><b>課題</b><p class="format">単語をリストに追加して返す関数を作ってください。
+リストを省略したときだけ新しい空のリストを作ります。3 語を順に渡し、2 回目だけ <code>[&#x27;start&#x27;]</code> を引数に渡してください。</p></div>
+<h3>入力形式</h3><pre>a b c</pre><p>英小文字の単語が 3 個、空白区切りで与えられます。</p>
+<h3>出力形式</h3><p class="format">各呼び出しの戻り値を、Python のリスト表記で 1 行ずつ出力します。</p>
+<div class="grid"><div><small>入力例 1</small><pre>a b c</pre></div><div><small>出力例 1</small><pre>[&#x27;a&#x27;]
+[&#x27;start&#x27;, &#x27;b&#x27;]
+[&#x27;c&#x27;]</pre></div><div><small>入力例 2</small><pre>x y x</pre></div><div><small>出力例 2</small><pre>[&#x27;x&#x27;]
+[&#x27;start&#x27;, &#x27;y&#x27;]
+[&#x27;x&#x27;]</pre></div></div>
+<p class="hint"><b>ヒント　</b>デフォルト値を None にし、items が None のときだけ空のリストを作ります。</p>
+<details><summary>解答例と解説</summary><pre>a, b, c = input().split()
+
 def add(word, items=None):
     if items is None:
         items = []
     items.append(word)
     return items
 
-for w in words:
-    print(add(w))</pre><p>デフォルト値を評価するのは関数を定義するときの 1 回だけです。items=[] と書くと、前の呼び出しで追加した単語が同じリストに残ります。デフォルト値を None にし、関数の中で [] を作れば、呼び出すたびに別のリストを使えます。</p></details>
+print(add(a))
+print(add(b, [&quot;start&quot;]))
+print(add(c))</pre><p>デフォルト値が評価されるのは関数を定義したときの 1 回だけです。空のリストをデフォルト値にすると、省略した呼び出しの間で共有されます。None を使って関数内で新しいリストを作れば、1 回目と 3 回目は別のリストになり、2 回目は渡されたリストに追加できます。</p></details>
 </article>
 <article id="q37">
 <div class="tag"><span>Q037</span>第4章　制御構造と関数<b>lambda</b></div>
-<h2>短い単語から順に</h2>
-<div class="task"><b>課題</b><p class="format">単語を文字数の少ない順に並べ替えて出力してください。
-文字数が同じ単語は、入力された順序を保ちます。</p></div>
-<h3>入力形式</h3><pre>w1 w2 ...</pre><p>1〜15 個の英小文字の単語が空白区切りで与えられます。</p>
+<h2>単語の 2 文字目で並べ替える</h2>
+<div class="task"><b>課題</b><p class="format">単語を 2 文字目のアルファベット順に並べ替えてください。
+2 文字目が同じ単語は入力順を保ちます。</p></div>
+<h3>入力形式</h3><pre>w1 w2 ...</pre><p>英小文字の単語が 1〜15 個、空白区切りで与えられます。各単語の長さは 2 以上です。</p>
 <h3>出力形式</h3><p class="format">単語を空白で区切って 1 行で出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>abc a zz</pre></div><div><small>出力例 1</small><pre>a zz abc</pre></div><div><small>入力例 2</small><pre>bb aa c</pre></div><div><small>出力例 2</small><pre>c bb aa</pre></div></div>
-<p class="hint"><b>ヒント　</b>sorted() の key には比較に使う値を返す関数を渡せます。</p>
+<div class="grid"><div><small>入力例 1</small><pre>az by ax cy</pre></div><div><small>出力例 1</small><pre>ax by cy az</pre></div><div><small>入力例 2</small><pre>za aa bb</pre></div><div><small>出力例 2</small><pre>za aa bb</pre></div></div>
+<p class="hint"><b>ヒント　</b>lambda で単語の添字 1 にある文字を返す関数を書き、sorted() の key に渡します。</p>
 <details><summary>解答例と解説</summary><pre>words = input().split()
-print(*sorted(words, key=lambda w: len(w)))</pre><p>lambda を使うと、1 つの式から関数を作れます。ここでは key=len と書いても同じ結果になります。Python のソートは安定なので、文字数が同じ単語の順序は変わりません。</p></details>
+print(*sorted(words, key=lambda word: word[1]))</pre><p>lambda word: word[1] は単語から 2 文字目を取り出す関数です。sorted() の key に渡すと、その値を並べ替えの基準に使います。基準が同じ場合、元の順序は保たれます。</p></details>
 </article>
 <article id="q38">
 <div class="tag"><span>Q038</span>第4章　制御構造と関数<b>クロージャ</b></div>
@@ -618,7 +662,8 @@ print(double_positive(n))</pre><p>return を実行せずに関数が終わると
 <article id="q40">
 <div class="tag"><span>Q040</span>第4章　制御構造と関数<b>docstring</b></div>
 <h2>関数の説明文を表示する</h2>
-<div class="task"><b>課題</b><p class="format">整数を 2 乗する関数を作り、入力に応じて関数の説明文か計算結果を出力してください。</p></div>
+<div class="task"><b>課題</b><p class="format">整数を 2 乗する関数を作り、入力に応じて関数の説明文か計算結果を出力してください。
+関数の先頭に説明文を書き、入力が <code>help</code> のときは <code>square.__doc__</code> を表示してください。</p></div>
 <h3>入力形式</h3><pre>s</pre><p>help または −50〜50 の整数です。</p>
 <h3>出力形式</h3><p class="format"><code>help</code> のときは <code>Square a number.</code>
 整数のときはその整数の 2 乗</p>
@@ -637,13 +682,14 @@ else:
 <article id="q41">
 <div class="tag"><span>Q041</span>第4章　制御構造と関数<b>キーワード引数</b></div>
 <h2>引数の順番を変える</h2>
-<div class="task"><b>課題</b><p class="format">年・月・日の順に読み取った日付を、日・月・年の順に表示する関数を作ってください。
-年、月、日はキーワード引数で関数に渡します。</p></div>
+<div class="task"><b>課題</b><p class="format">入力された年・月・日を、用意した関数 <code>show(day, month, year)</code> に年、月、日の順で渡してください。
+仮引数の並びと異なる順番で呼ぶため、名前を付けて渡します。</p></div>
 <h3>入力形式</h3><pre>y m d</pre><p>2000〜2099 年の正しい日付が整数 3 個で与えられます。</p>
 <h3>出力形式</h3><p class="format"><code>日/月/年</code> の形で出力します。月や日の先頭に 0 は補いません。</p>
 <div class="grid"><div><small>入力例 1</small><pre>2024 1 20</pre></div><div><small>出力例 1</small><pre>20/1/2024</pre></div><div><small>入力例 2</small><pre>2000 12 3</pre></div><div><small>出力例 2</small><pre>3/12/2000</pre></div></div>
 <p class="hint"><b>ヒント　</b>仮引数名と値を = で対応付けます。</p>
 <details><summary>解答例と解説</summary><pre>y, m, d = map(int, input().split())
+
 def show(day, month, year):
     print(day, month, year, sep=&quot;/&quot;)
 
@@ -770,16 +816,21 @@ print(*nums)</pre><p>extend() はリストなどの反復可能なオブジェ�
 </article>
 <article id="q48">
 <div class="tag"><span>Q048</span>第5章　データ構造<b>sort()</b></div>
-<h2>降順に並べる</h2>
-<div class="task"><b>課題</b><p class="format">整数を大きい順に並べ替えて出力してください。
-同じ値が複数あってもすべて残します。</p></div>
+<h2>並べ替えたリストと戻り値</h2>
+<div class="task"><b>課題</b><p class="format">リストに別名 <code>other</code> を付けた後、元のリストを降順に並べ替えてください。
+メソッドの戻り値と、別名から見たリストの中身を確認します。</p></div>
 <h3>入力形式</h3><pre>a1 a2 ...</pre><p>1〜20 個の整数（−100〜100）が空白区切りで与えられます。</p>
-<h3>出力形式</h3><p class="format">整数を空白で区切って 1 行で出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>4 1 3</pre></div><div><small>出力例 1</small><pre>4 3 1</pre></div><div><small>入力例 2</small><pre>2 2 1</pre></div><div><small>出力例 2</small><pre>2 2 1</pre></div></div>
-<p class="hint"><b>ヒント　</b>sort() のキーワード引数 reverse を使ってみましょう。</p>
+<h3>出力形式</h3><p class="format">1 行目　<code>sort()</code> の戻り値
+2 行目　<code>other</code> の要素を空白区切りで出力</p>
+<div class="grid"><div><small>入力例 1</small><pre>4 1 3</pre></div><div><small>出力例 1</small><pre>None
+4 3 1</pre></div><div><small>入力例 2</small><pre>2 2 1</pre></div><div><small>出力例 2</small><pre>None
+2 2 1</pre></div></div>
+<p class="hint"><b>ヒント　</b>sort() はリスト自体を変更します。戻り値を別の変数で受け取ります。</p>
 <details><summary>解答例と解説</summary><pre>nums = list(map(int, input().split()))
-nums.sort(reverse=True)
-print(*nums)</pre><p>list.sort() はリスト自体を並べ替え、None を返します。print(nums.sort()) と書くと表示されるのは None です。元の並びを残したい場合は sorted() を使います。</p></details>
+other = nums
+result = nums.sort(reverse=True)
+print(result)
+print(*other)</pre><p>sort() は元のリストを変更し、None を返します。other = nums では同じリストを指すので、other から見た順序も変わります。sorted() は新しいリストを返すため、元のリストの順序は変わりません。</p></details>
 </article>
 <article id="q49">
 <div class="tag"><span>Q049</span>第5章　データ構造<b>リスト内包表記</b></div>
@@ -903,22 +954,26 @@ print(len(a ^ b))</pre><p>a ^ b はどちらか一方にだけ含まれる要素
 </article>
 <article id="q57">
 <div class="tag"><span>Q057</span>第5章　データ構造<b>dict.get()</b></div>
-<h2>単語の出現回数</h2>
-<div class="task"><b>課題</b><p class="format">指定した単語が 1 行目に何回現れたかを出力してください。
-単語ごとの出現回数を辞書に記録し、2 行目で指定された単語の回数を調べます。</p></div>
+<h2>単語ごとの回数と辞書のキー数</h2>
+<div class="task"><b>課題</b><p class="format">1 行目の単語ごとの出現回数を辞書に記録してください。
+2 行目の単語を順に調べ、登録されていなければ 0 とします。調べ終えた後の辞書のキー数も出力してください。</p></div>
 <h3>入力形式</h3><pre>w1 w2 ...
-target</pre><p>1 行目には英小文字だけでできた単語が 1〜15 個、空白区切りで並びます。2 行目には調べたい単語が英小文字で 1 つ与えられます。</p>
-<h3>出力形式</h3><p class="format">出現回数を整数で出力します。一度も現れなければ <code>0</code> です。</p>
+t1 t2 ...</pre><p>各行に英小文字の単語が 1〜15 個、空白区切りで与えられます。</p>
+<h3>出力形式</h3><p class="format">1 行目　2 行目の単語の出現回数を入力順に空白で区切って出力
+2 行目　辞書のキー数</p>
 <div class="grid"><div><small>入力例 1</small><pre>a b a
-a</pre></div><div><small>出力例 1</small><pre>2</pre></div><div><small>入力例 2</small><pre>foo bar
-baz</pre></div><div><small>出力例 2</small><pre>0</pre></div></div>
-<p class="hint"><b>ヒント　</b>初めて現れた単語はそれまでの出現回数を 0 として扱います。</p>
+b c a</pre></div><div><small>出力例 1</small><pre>1 0 2
+2</pre></div><div><small>入力例 2</small><pre>x x
+z x</pre></div><div><small>出力例 2</small><pre>0 2
+1</pre></div></div>
+<p class="hint"><b>ヒント　</b>get(key, 0) は未登録なら 0 を返します。キーを追加するのは代入したときです。</p>
 <details><summary>解答例と解説</summary><pre>words = input().split()
-target = input()
+queries = input().split()
 counts = {}
-for w in words:
-    counts[w] = counts.get(w, 0) + 1
-print(counts.get(target, 0))</pre><p>d.get(key, 0) はキーがなければ 0 を返し、辞書自体は変更しません。取り出した回数に 1 を足して辞書に書き込めば、初めての単語も 2 回目以降の単語も同じ式で数えられます。</p></details>
+for word in words:
+    counts[word] = counts.get(word, 0) + 1
+print(*(counts.get(target, 0) for target in queries))
+print(len(counts))</pre><p>最初に出現回数を辞書に集計します。get() で未登録の単語を調べても、そのキーは追加されません。最後の len(counts) で、最初の行にあった単語だけが登録されていることを確認できます。</p></details>
 </article>
 <article id="q58">
 <div class="tag"><span>Q058</span>第5章　データ構造<b>dict.items()</b></div>
@@ -971,15 +1026,14 @@ for name, score in zip(names, scores):
 <article id="q61">
 <div class="tag"><span>Q061</span>第6章　モジュール<b>import as</b></div>
 <h2>モジュールに別名を付ける</h2>
-<div class="task"><b>課題</b><p class="format">実数 <code>x</code> を切り下げた整数と、切り上げた整数を出力してください。
-<code>math</code> モジュールに別名を付けて読み込んでみましょう。</p></div>
+<div class="task"><b>課題</b><p class="format">math モジュールを <code>m</code> という別名で読み込み、入力された実数の切り下げと切り上げを求めてください。</p></div>
 <h3>入力形式</h3><pre>x</pre><p>x は −100〜100 の範囲で、小数点以下は最大 1 桁です。</p>
 <h3>出力形式</h3><p class="format"><code>x</code> 以下の最大の整数、<code>x</code> 以上の最小の整数の順に空白で区切って出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>3.2</pre></div><div><small>出力例 1</small><pre>3 4</pre></div><div><small>入力例 2</small><pre>-2.1</pre></div><div><small>出力例 2</small><pre>-3 -2</pre></div></div>
 <p class="hint"><b>ヒント　</b>別名の後にドットと関数名を書いて呼び出します。</p>
-<details><summary>解答例と解説</summary><pre>import math as m
+<details><summary>解答例と解説</summary><pre>x = float(input())
+import math as m
 
-x = float(input())
 print(m.floor(x), m.ceil(x))</pre><p>import math as m と書くと、この名前空間では m という名前で math を使えます。floor() は負の方向、ceil() は正の方向へ丸めます。int() は 0 に向かって小数部分を切り捨てるため、負の数では floor() と結果が異なることがあります。</p></details>
 </article>
 <article id="q62">
@@ -998,7 +1052,8 @@ print(gcd(a, b))</pre><p>from math import gcd と書くと、gcd という名前
 <article id="q63">
 <div class="tag"><span>Q063</span>第6章　モジュール<b>__name__</b></div>
 <h2>モジュール名の確認</h2>
-<div class="task"><b>課題</b><p class="format">実行方法 <code>mode</code> に応じて、モジュールの <code>__name__</code> に入る文字列を出力してください。</p></div>
+<div class="task"><b>課題</b><p class="format">実行方法 mode に応じて、モジュールの <code>__name__</code> に入る文字列を出力してください。
+操作演習で直接実行と読み込みを比べた後、別のモジュール名でも結果を予想できるか試します。</p></div>
 <h3>入力形式</h3><pre>mode module</pre><p><code>mode</code> は直接実行を表す <code>run</code> またはインポートを表す <code>import</code> です。<code>module</code> は拡張子を除いた英小文字だけのモジュール名です。</p>
 <h3>出力形式</h3><p class="format"><code>run</code> のときは <code>__main__</code>
 <code>import</code> のときは入力されたモジュール名</p>
@@ -1022,19 +1077,22 @@ print(&quot;Yes&quot; if name in dir(math) else &quot;No&quot;)</pre><p>dir(math
 </article>
 <article id="q65">
 <div class="tag"><span>Q065</span>第6章　モジュール<b>パッケージ</b></div>
-<h2>パッケージの階層</h2>
-<div class="task"><b>課題</b><p class="format">モジュールの完全修飾名を、親パッケージ名とモジュール名に分けて出力してください。</p></div>
-<h3>入力形式</h3><pre>path</pre><p>英小文字からなる名前を 2〜6 個、ドット <code>.</code> でつないだ文字列です。</p>
-<h3>出力形式</h3><p class="format">1 行目　最後のドットより前の部分
-2 行目　最後のドットより後の部分</p>
-<div class="grid"><div><small>入力例 1</small><pre>shop.api.cart</pre></div><div><small>出力例 1</small><pre>shop.api
-cart</pre></div><div><small>入力例 2</small><pre>a.b</pre></div><div><small>出力例 2</small><pre>a
-b</pre></div></div>
-<p class="hint"><b>ヒント　</b>右端から 1 回だけ分割しましょう。</p>
-<details><summary>解答例と解説</summary><pre>path = input()
-package, module = path.rsplit(&quot;.&quot;, 1)
-print(package)
-print(module)</pre><p>a.b.c では a.b が親パッケージ名、c がモジュール名です。rsplit() の第 2 引数には分割回数の上限を指定します。rsplit(&quot;.&quot;, 1) は最後のドットで、split(&quot;.&quot;, 1) は最初のドットで分割します。</p></details>
+<h2>モジュールの名前と親パッケージ</h2>
+<div class="task"><b>課題</b><p class="format">入力された名前のサブモジュールを、<code>importlib.import_module()</code> で読み込んでください。
+読み込んだモジュールの属性から、親パッケージ名と完全修飾名を調べます。</p></div>
+<h3>入力形式</h3><pre>name</pre><p>email.mime.text、json.decoder、xml.etree.ElementTree、urllib.parse、html.parser のいずれかです。</p>
+<h3>出力形式</h3><p class="format">1 行目　親パッケージ名（<code>__package__</code>）
+2 行目　モジュールの完全修飾名（<code>__name__</code>）</p>
+<div class="grid"><div><small>入力例 1</small><pre>email.mime.text</pre></div><div><small>出力例 1</small><pre>email.mime
+email.mime.text</pre></div><div><small>入力例 2</small><pre>json.decoder</pre></div><div><small>出力例 2</small><pre>json
+json.decoder</pre></div></div>
+<p class="hint"><b>ヒント　</b>import_module(name) は指定した名前のモジュールを返します。戻り値の __package__ と __name__ を参照します。</p>
+<details><summary>解答例と解説</summary><pre>from importlib import import_module
+
+name = input()
+module = import_module(name)
+print(module.__package__)
+print(module.__name__)</pre><p>import_module(name) は文字列で指定したモジュールを読み込み、そのモジュールを返します。ここで読み込むサブモジュールの __package__ は親パッケージ名を表し、__name__ は親の名前を含む完全修飾名です。属性を表示すれば、実際に読み込まれた名前を確認できます。</p></details>
 </article>
 <article id="q66">
 <div class="tag"><span>Q066</span>第7章　入出力<b>f 文字列</b></div>
@@ -1098,7 +1156,8 @@ except ValueError:
 <div class="tag"><span>Q070</span>第8章　エラーと例外<b>ZeroDivisionError</b></div>
 <h2>0 で割ったときの処理</h2>
 <div class="task"><b>課題</b><p class="format">整数 <code>a</code> を <code>b</code> で割り、商を整数に切り下げて出力してください。
-<code>b</code> が 0 のときだけ、商の代わりに <code>undefined</code> を出力します。</p></div>
+<code>b</code> が 0 のときだけ、商の代わりに <code>undefined</code> を出力します。
+割られる数が 0 の場合も、割る数に注目して処理を分けます。</p></div>
 <h3>入力形式</h3><pre>a b</pre><p>−100〜100 の整数 2 個です。</p>
 <h3>出力形式</h3><p class="format">商または <code>undefined</code> を 1 行で出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>9 2</pre></div><div><small>出力例 1</small><pre>4</pre></div><div><small>入力例 2</small><pre>4 0</pre></div><div><small>出力例 2</small><pre>undefined</pre></div></div>
@@ -1130,19 +1189,23 @@ except IndexError:
 </article>
 <article id="q72">
 <div class="tag"><span>Q072</span>第8章　エラーと例外<b>KeyError</b></div>
-<h2>辞書にキーがないとき</h2>
-<div class="task"><b>課題</b><p class="format">色名と記号の対応を辞書に登録し、入力された色の記号を出力してください。
-<code>red</code> は <code>R</code>、<code>blue</code> は <code>B</code>、<code>green</code> は <code>G</code> に対応します。</p></div>
+<h2>角括弧での参照と get() の違い</h2>
+<div class="task"><b>課題</b><p class="format">用意された色名の辞書を、入力された色で 2 通りの方法を使って調べてください。
+最初は角括弧で参照し、例外が起きたらその型の名前を表示します。次に <code>get()</code> で同じ色を調べます。</p></div>
 <h3>入力形式</h3><pre>color</pre><p>長さ 1〜50 の英字列です。</p>
-<h3>出力形式</h3><p class="format">辞書にある色なら対応する記号を、なければ <code>unknown</code> を出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>blue</pre></div><div><small>出力例 1</small><pre>B</pre></div><div><small>入力例 2</small><pre>pink</pre></div><div><small>出力例 2</small><pre>unknown</pre></div></div>
-<p class="hint"><b>ヒント　</b>角括弧を使って辞書にないキーを参照すると、例外が発生します。</p>
+<h3>出力形式</h3><p class="format">1 行目　対応する記号、未登録なら <code>KeyError</code>
+2 行目　対応する記号、未登録なら <code>unknown</code></p>
+<div class="grid"><div><small>入力例 1</small><pre>blue</pre></div><div><small>出力例 1</small><pre>B
+B</pre></div><div><small>入力例 2</small><pre>pink</pre></div><div><small>出力例 2</small><pre>KeyError
+unknown</pre></div></div>
+<p class="hint"><b>ヒント　</b>辞書にないキーを角括弧で参照すると例外が発生し、get() は指定した値を返します。</p>
 <details><summary>解答例と解説</summary><pre>colors = {&quot;red&quot;: &quot;R&quot;, &quot;blue&quot;: &quot;B&quot;, &quot;green&quot;: &quot;G&quot;}
 color = input()
 try:
     print(colors[color])
-except KeyError:
-    print(&quot;unknown&quot;)</pre><p>辞書にないキーを [] で参照したときは KeyError、リストの範囲外の添字を指定したときは IndexError が発生します。ここでは colors.get(color, &quot;unknown&quot;) と書いても同じ結果になります。</p></details>
+except KeyError as err:
+    print(type(err).__name__)
+print(colors.get(color, &quot;unknown&quot;))</pre><p>colors[color] で未登録のキーを参照すると KeyError が発生します。except で捕捉し、用意された type(err).__name__ で型名を表示します。一方、get(color, &quot;unknown&quot;) は例外を出さず、指定した既定値を返します。</p></details>
 </article>
 <article id="q73">
 <div class="tag"><span>Q073</span>第8章　エラーと例外<b>複数の except</b></div>
@@ -1184,38 +1247,51 @@ except (ValueError, IndexError):
 </article>
 <article id="q75">
 <div class="tag"><span>Q075</span>第8章　エラーと例外<b>try / else</b></div>
-<h2>整数に変換できたときだけ計算する</h2>
-<div class="task"><b>課題</b><p class="format">入力を整数に変換できたときだけ、<code>OK</code> に続けてその整数の 2 倍を出力してください。</p></div>
-<h3>入力形式</h3><pre>s</pre><p>−100〜100 の整数表記か英単語です。</p>
-<h3>出力形式</h3><p class="format">変換できたら <code>OK 計算結果</code> の形で、間に空白を 1 つ入れます。変換できなければ <code>NG</code> だけを出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>8</pre></div><div><small>出力例 1</small><pre>OK 16</pre></div><div><small>入力例 2</small><pre>no</pre></div><div><small>出力例 2</small><pre>NG</pre></div></div>
-<p class="hint"><b>ヒント　</b>例外が発生しなかったときの処理を else に分けます。</p>
-<details><summary>解答例と解説</summary><pre>s = input()
+<h2>どちらの変換で失敗したか</h2>
+<div class="task"><b>課題</b><p class="format">2 つの文字列を整数に変換して足す関数 <code>add</code> を完成させてください。
+最初の変換だけを関数内の <code>try</code> に書き、成功したら <code>else</code> で 2 つ目を変換します。</p></div>
+<h3>入力形式</h3><pre>a b</pre><p>各値は −100〜100 の整数表記または英単語です。空白で区切られます。</p>
+<h3>出力形式</h3><p class="format">最初の変換に失敗したら <code>first</code>、2 つ目の変換に失敗したら <code>second</code>、両方成功したら合計を 1 行で出力します。</p>
+<div class="grid"><div><small>入力例 1</small><pre>x 2</pre></div><div><small>出力例 1</small><pre>first</pre></div><div><small>入力例 2</small><pre>2 x</pre></div><div><small>出力例 2</small><pre>second</pre></div></div>
+<p class="hint"><b>ヒント　</b>else の中で起きた例外はその手前の except では捕捉されません。</p>
+<details><summary>解答例と解説</summary><pre>a, b = input().split()
+
+def add(a, b):
+    try:
+        x = int(a)
+    except ValueError:
+        return &quot;first&quot;
+    else:
+        return x + int(b)
+
 try:
-    value = int(s)
+    print(add(a, b))
 except ValueError:
-    print(&quot;NG&quot;)
-else:
-    print(&quot;OK&quot;, value * 2)</pre><p>try 節には変換処理だけを書きます。変換が成功すると else 節に進みます。else 節の中で発生した例外は直前の except 節では捕捉されません。</p></details>
+    print(&quot;second&quot;)</pre><p>最初の変換が失敗すると関数内の except で first を返します。成功した場合だけ else に進みます。そこで 2 つ目の変換に失敗すると、例外は呼び出し元に伝わり、外側の except で second を表示します。両方の変換を同じ try に入れると失敗した場所を区別できません。</p></details>
 </article>
 <article id="q76">
 <div class="tag"><span>Q076</span>第8章　エラーと例外<b>finally</b></div>
-<h2>最後に必ず実行する処理</h2>
-<div class="task"><b>課題</b><p class="format">12 を整数 <code>n</code> で床除算し、計算できたかどうかにかかわらず最後に <code>done</code> を出力してください。</p></div>
+<h2>関数から戻る前の後始末</h2>
+<div class="task"><b>課題</b><p class="format">12 を整数 <code>n</code> で床除算する関数 <code>calc</code> を完成させてください。
+成功時は商、0 で割ったときは <code>zero</code> を返します。関数から戻る際には <code>finally</code> で <code>done</code> を表示してください。</p></div>
 <h3>入力形式</h3><pre>n</pre><p>−100 ≦ n ≦ 100 の整数です。</p>
-<h3>出力形式</h3><p class="format">1 行目　床除算の商。<code>n</code> が 0 なら <code>zero</code>
-2 行目　必ず <code>done</code></p>
-<div class="grid"><div><small>入力例 1</small><pre>3</pre></div><div><small>出力例 1</small><pre>4
-done</pre></div><div><small>入力例 2</small><pre>0</pre></div><div><small>出力例 2</small><pre>zero
-done</pre></div></div>
-<p class="hint"><b>ヒント　</b>処理の最後に行う後始末を書くための節があります。</p>
+<h3>出力形式</h3><p class="format">1 行目　<code>done</code>
+2 行目　関数の戻り値（商または <code>zero</code>）</p>
+<div class="grid"><div><small>入力例 1</small><pre>3</pre></div><div><small>出力例 1</small><pre>done
+4</pre></div><div><small>入力例 2</small><pre>0</pre></div><div><small>出力例 2</small><pre>done
+zero</pre></div></div>
+<p class="hint"><b>ヒント　</b>try や except で return しても、関数を抜ける前に finally が実行されます。</p>
 <details><summary>解答例と解説</summary><pre>n = int(input())
-try:
-    print(12 // n)
-except ZeroDivisionError:
-    print(&quot;zero&quot;)
-finally:
-    print(&quot;done&quot;)</pre><p>finally 節は、try 節の処理が正常に終わったときも、例外が発生したときも実行されます。捕捉されなかった例外は通常、finally 節の処理が終わった後に再び送出されます。</p></details>
+
+def calc(n):
+    try:
+        return 12 // n
+    except ZeroDivisionError:
+        return &quot;zero&quot;
+    finally:
+        print(&quot;done&quot;)
+
+print(calc(n))</pre><p>try で商を返す場合も、except で zero を返す場合も、finally が先に実行されます。その後で呼び出し元の print() が戻り値を表示するので、done が 1 行目になります。</p></details>
 </article>
 <article id="q77">
 <div class="tag"><span>Q077</span>第8章　エラーと例外<b>raise</b></div>
@@ -1281,61 +1357,69 @@ print(item.total())</pre><p>インスタンスを作るときに __init__ が呼
 </article>
 <article id="q80">
 <div class="tag"><span>Q080</span>第9章　クラス<b>クラス変数とインスタンス変数</b></div>
-<h2>持ち物を別々に管理する</h2>
-<div class="task"><b>課題</b><p class="format">A の持ち物の末尾にだけ <code>pen</code> を追加し、A と B の持ち物を出力してください。
-A と B の持ち物は別々のインスタンスで管理します。</p></div>
-<h3>入力形式</h3><pre>A の持ち物
-B の持ち物</pre><p>1 行目に A、2 行目に B の持ち物が与えられます。各行には英小文字だけでできた単語が 1〜15 個、空白区切りで並びます。</p>
-<h3>出力形式</h3><p class="format">1 行目　追加後の A の持ち物を空白区切りで出力
-2 行目　B の持ち物を空白区切りで出力</p>
+<h2>共通の色と個別の持ち物</h2>
+<div class="task"><b>課題</b><p class="format">A と B のかばんを別々のインスタンスとして作ってください。
+色はクラス変数として共有し、持ち物はインスタンス変数として管理します。両方のかばんを作った後で共通の色を 3 行目の値に変更し、A だけに <code>pen</code> を追加してください。</p></div>
+<h3>入力形式</h3><pre>a1 a2 ...
+b1 b2 ...
+color</pre><p>1 行目と 2 行目は A と B の持ち物で、各行に英小文字の単語が 1〜15 個並びます。3 行目は色を表す英小文字の単語です。</p>
+<h3>出力形式</h3><p class="format">A、B の順に 1 行ずつ、色と持ち物を空白区切りで出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>book
-key</pre></div><div><small>出力例 1</small><pre>book pen
-key</pre></div><div><small>入力例 2</small><pre>a b
-c d</pre></div><div><small>出力例 2</small><pre>a b pen
-c d</pre></div></div>
-<p class="hint"><b>ヒント　</b>共有したくないリストは __init__ の中で作ります。</p>
+key
+red</pre></div><div><small>出力例 1</small><pre>red book pen
+red key</pre></div><div><small>入力例 2</small><pre>x
+x
+blue</pre></div><div><small>出力例 2</small><pre>blue x pen
+blue x</pre></div></div>
+<p class="hint"><b>ヒント　</b>共有する色はクラス本体に、個別のリストは __init__ の中に置きます。</p>
 <details><summary>解答例と解説</summary><pre>a = input().split()
 b = input().split()
+color = input()
+
 class Bag:
+    label = &quot;old&quot;
+
     def __init__(self, items):
         self.items = list(items)
 
 first, second = Bag(a), Bag(b)
+Bag.label = color
 first.items.append(&quot;pen&quot;)
-print(*first.items)
-print(*second.items)</pre><p>クラス本体に items = [] と書くと、各インスタンスが同じリストに持ち物を追加することになります。__init__ の中で self.items に別々のリストを代入すれば、A に pen を追加しても B の持ち物は変わりません。</p></details>
+print(first.label, *first.items)
+print(second.label, *second.items)</pre><p>Bag.label を変更すると、個別の label を持たないインスタンスはどちらも新しい色を参照します。一方、self.items はインスタンスごとに作ったリストです。A に pen を追加しても B の持ち物は変わりません。</p></details>
 </article>
 <article id="q81">
 <div class="tag"><span>Q081</span>第9章　クラス<b>オーバーライドと super()</b></div>
-<h2>継承と会員料金の計算</h2>
-<div class="task"><b>課題</b><p class="format">会員の種類に応じて、支払う金額を計算して出力してください。
-通常会員は基本料金を支払い、特別会員は 100 円引きです。通常会員のクラスを継承し、特別会員のクラスで料金を求めるメソッドを上書きします。</p></div>
-<h3>入力形式</h3><pre>kind amount</pre><p><code>kind</code> は通常会員なら <code>normal</code>、特別会員なら <code>special</code> です。基本料金 <code>amount</code> は 100〜5000 の整数です。</p>
-<h3>出力形式</h3><p class="format">支払う金額を整数で出力します。単位は付けません。</p>
-<div class="grid"><div><small>入力例 1</small><pre>normal 500</pre></div><div><small>出力例 1</small><pre>500</pre></div><div><small>入力例 2</small><pre>special 500</pre></div><div><small>出力例 2</small><pre>400</pre></div></div>
-<p class="hint"><b>ヒント　</b>派生クラスで同名のメソッドを定義します。</p>
-<details><summary>解答例と解説</summary><pre>kind, amount = input().split()
+<h2>共通料金を加えてから値引きする</h2>
+<div class="task"><b>課題</b><p class="format">通常会員と特別会員の支払い金額を求めてください。
+通常会員のクラスは基本料金に共通料金 200 円を加えます。特別会員のクラスは通常会員のクラスを継承し、<code>super()</code> で求めた金額から 100 円引きます。</p></div>
+<h3>入力形式</h3><pre>amount</pre><p>基本料金 amount は 100〜5000 の整数です。</p>
+<h3>出力形式</h3><p class="format">通常会員、特別会員の金額をこの順で空白区切りにして出力します。</p>
+<div class="grid"><div><small>入力例 1</small><pre>500</pre></div><div><small>出力例 1</small><pre>700 600</pre></div><div><small>入力例 2</small><pre>100</pre></div><div><small>出力例 2</small><pre>300 200</pre></div></div>
+<p class="hint"><b>ヒント　</b>子クラスの fee() で super().fee(amount) を使えば、親の計算を再利用できます。</p>
+<details><summary>解答例と解説</summary><pre>amount = int(input())
+
 class Member:
     def fee(self, amount):
-        return amount
+        return amount + 200
 
 class Special(Member):
     def fee(self, amount):
         return super().fee(amount) - 100
 
-m = Special() if kind == &quot;special&quot; else Member()
-print(m.fee(int(amount)))</pre><p>特別会員のインスタンスでは派生クラス Special で上書きした fee() が呼ばれます。super().fee(amount) で基底クラス Member のメソッドを呼び出し、返された基本料金から 100 円を引きます。</p></details>
+print(Member().fee(amount), Special().fee(amount))</pre><p>Member.fee() に共通料金の計算をまとめます。Special.fee() は親の処理を super() で呼び、その結果を値引きします。共通料金を変更しても、親の計算を使う子クラスに同じ変更が反映されます。</p></details>
 </article>
 <article id="q82">
 <div class="tag"><span>Q082</span>第9章　クラス<b>nonlocal</b></div>
-<h2>外側の関数の変数を更新する</h2>
-<div class="task"><b>課題</b><p class="format">呼び出すたびに値を 1 増やして返す関数を作り、3 回呼び出した結果を出力してください。
-初期値は <code>n</code> です。最初の呼び出しで 1 増やしてから値を返します。</p></div>
-<h3>入力形式</h3><pre>n</pre><p>−100 ≦ n ≦ 100 の整数です。</p>
-<h3>出力形式</h3><p class="format">3 回の戻り値を呼び出した順に、空白で区切って出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>10</pre></div><div><small>出力例 1</small><pre>11 12 13</pre></div><div><small>入力例 2</small><pre>0</pre></div><div><small>出力例 2</small><pre>1 2 3</pre></div></div>
-<p class="hint"><b>ヒント　</b>内側の関数で、外側の関数の変数に再代入します。</p>
-<details><summary>解答例と解説</summary><pre>n = int(input())
+<h2>別々に増える 2 つのカウンター</h2>
+<div class="task"><b>課題</b><p class="format">初期値を受け取り、呼び出すたびに値を 1 増やして返す関数を作る関数を定義してください。
+初期値 <code>a</code> と <code>b</code> から 2 つのカウンターを作り、A、B、A の順に呼び出します。</p></div>
+<h3>入力形式</h3><pre>a b</pre><p>a と b は −100〜100 の整数です。</p>
+<h3>出力形式</h3><p class="format">3 回の戻り値を呼び出した順に空白で区切って出力します。</p>
+<div class="grid"><div><small>入力例 1</small><pre>2 10</pre></div><div><small>出力例 1</small><pre>3 11 4</pre></div><div><small>入力例 2</small><pre>0 0</pre></div><div><small>出力例 2</small><pre>1 1 2</pre></div></div>
+<p class="hint"><b>ヒント　</b>内側の関数で nonlocal を使って、外側の関数の変数を更新します。</p>
+<details><summary>解答例と解説</summary><pre>a, b = map(int, input().split())
+
 def counter(value):
     def step():
         nonlocal value
@@ -1343,8 +1427,8 @@ def counter(value):
         return value
     return step
 
-next_value = counter(n)
-print(next_value(), next_value(), next_value())</pre><p>nonlocal value と宣言すると、内側の関数から外側の関数で定義した変数 value を更新できます。宣言を省くと、value は内側の関数のローカル変数になります。value += 1 でまだ値を代入していない変数を読もうとするため、UnboundLocalError が発生します。</p></details>
+first, second = counter(a), counter(b)
+print(first(), second(), first())</pre><p>counter() の呼び出しごとに別の value が用意されます。step() は nonlocal で自分を作った呼び出しの value を更新します。A を 2 回呼び出しても B の値には影響しません。</p></details>
 </article>
 <article id="q83">
 <div class="tag"><span>Q083</span>第9章　クラス<b>iter() と next()</b></div>
@@ -1436,7 +1520,8 @@ print(&quot; &quot;.join(matches) or &quot;none&quot;)</pre><p>findall() は互�
 <div class="tag"><span>Q089</span>第10章　標準ライブラリ<b>re.sub()</b></div>
 <h2>連続する空白の置換</h2>
 <div class="task"><b>課題</b><p class="format">単語の間の半角スペースをハイフン <code>-</code> に置き換えて出力してください。
-スペースが何個続いても、ハイフンは 1 つだけです。</p></div>
+スペースが何個続いても、ハイフンは 1 つだけです。
+正規表現で、連続する空白を 1 回の一致として扱います。</p></div>
 <h3>入力形式</h3><pre>s</pre><p>英単語 1〜10 個が 1〜5 個の半角スペースで区切られます。行頭と行末に空白はありません。</p>
 <h3>出力形式</h3><p class="format">置き換えた文字列を 1 行で出力します。</p>
 <div class="grid"><div><small>入力例 1</small><pre>a   b c</pre></div><div><small>出力例 1</small><pre>a-b-c</pre></div><div><small>入力例 2</small><pre>word</pre></div><div><small>出力例 2</small><pre>word</pre></div></div>
@@ -1482,24 +1567,29 @@ print(&quot; &quot;.join(hits) or &quot;none&quot;)</pre><p>glob は実際に存
 </article>
 <article id="q92">
 <div class="tag"><span>Q092</span>第10章　標準ライブラリ<b>random.Random</b></div>
-<h2>シードを指定して疑似乱数を作る</h2>
-<div class="task"><b>課題</b><p class="format">指定したシード値で乱数を生成し、0〜9 の整数を 1 つ出力してください。
-<code>seed</code> を渡して <code>random.Random</code> のインスタンスを作ります。最初に <code>random()</code> が返した値を 10 倍し、小数部分を切り捨てます。</p></div>
+<h2>シードを戻すとどうなるか</h2>
+<div class="task"><b>課題</b><p class="format">シード値 <code>seed</code> を指定して <code>random.Random</code> のインスタンスを作り、乱数を 3 回生成してください。
+次に同じシードで新しいインスタンスを作り、もう一度最初の乱数を生成します。各乱数は <code>random()</code> の結果を 10 倍し、整数に変換してください。</p></div>
 <h3>入力形式</h3><pre>seed</pre><p>0〜100 の整数です。</p>
-<h3>出力形式</h3><p class="format">求めた整数を 1 行で出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>0</pre></div><div><small>出力例 1</small><pre>8</pre></div><div><small>入力例 2</small><pre>1</pre></div><div><small>出力例 2</small><pre>1</pre></div></div>
-<p class="hint"><b>ヒント　</b>同じ整数をシードに指定すると、同じ疑似乱数列を再現できます。</p>
+<h3>出力形式</h3><p class="format">1 行目　最初の 3 回の整数を空白区切りで出力
+2 行目　同じシードで作り直して得た最初の整数</p>
+<div class="grid"><div><small>入力例 1</small><pre>7</pre></div><div><small>出力例 1</small><pre>3 1 6
+3</pre></div><div><small>入力例 2</small><pre>0</pre></div><div><small>出力例 2</small><pre>8 7 4
+8</pre></div></div>
+<p class="hint"><b>ヒント　</b>1 行目は同じインスタンスに対して 3 回 random() を呼びます。</p>
 <details><summary>解答例と解説</summary><pre>import random
-
 seed = int(input())
 rng = random.Random(seed)
-print(int(rng.random() * 10))</pre><p>random() は 0 以上 1 未満の値を返します。この値を 10 倍して int() に渡すと、0〜9 の整数になります。randint(0, 9) は乱数の生成方法が異なるので、シードが同じでもこの問題の出力と一致するとは限りません。</p></details>
+print(*(int(rng.random() * 10) for _ in range(3)))
+rng = random.Random(seed)
+print(int(rng.random() * 10))</pre><p>同じインスタンスから乱数を取り出すたびに内部の状態が変わります。同じシードで作り直すと最初の状態に戻るので、2 行目は 1 行目の最初の整数と同じです。randint() を使うと乱数の生成方法が異なる場合があります。</p></details>
 </article>
 <article id="q93">
 <div class="tag"><span>Q093</span>第10章　標準ライブラリ<b>unittest の結果</b></div>
 <h2>テスト結果の集計</h2>
 <div class="task"><b>課題</b><p class="format">単体テストの結果を表す記号を種類ごとに数え、4 種類の件数を出力してください。
-<code>.</code> は成功、<code>F</code> は失敗、<code>E</code> はエラー、<code>s</code> はスキップです。</p></div>
+<code>.</code> は成功、<code>F</code> は失敗、<code>E</code> はエラー、<code>s</code> はスキップです。
+失敗（F）とエラー（E）の件数を区別します。操作演習では実際のテスト結果を確認できます。</p></div>
 <h3>入力形式</h3><pre>status</pre><p>入力はこの 4 種類の記号だけからなる 1〜50 文字の文字列です。</p>
 <h3>出力形式</h3><p class="format">成功、失敗、エラー、スキップの順に空白で区切って出力します。該当する記号がなければ、その件数は <code>0</code> です。</p>
 <div class="grid"><div><small>入力例 1</small><pre>..FEs</pre></div><div><small>出力例 1</small><pre>2 1 1 1</pre></div><div><small>入力例 2</small><pre>...</pre></div><div><small>出力例 2</small><pre>3 0 0 0</pre></div></div>
@@ -1510,7 +1600,8 @@ print(*(s.count(c) for c in &quot;.FEs&quot;))</pre><p>unittest の通常の進�
 <article id="q94">
 <div class="tag"><span>Q094</span>第11章　標準ライブラリ応用<b>decimal.Decimal</b></div>
 <h2>金額を正確に足す</h2>
-<div class="task"><b>課題</b><p class="format">2 つの金額を足してから、合計の小数第 3 位を四捨五入して出力してください。</p></div>
+<div class="task"><b>課題</b><p class="format">2 つの金額を足してから、合計の小数第 3 位を四捨五入して出力してください。
+小数第 3 位が 4 以下の場合と 5 以上の場合で、結果を比べてください。</p></div>
 <h3>入力形式</h3><pre>a b</pre><p>a と b は 0〜1000 の十進数で、小数点以下は最大 3 桁です。</p>
 <h3>出力形式</h3><p class="format">小数点以下を 2 桁にそろえます。足りない桁は 0 で補います。</p>
 <div class="grid"><div><small>入力例 1</small><pre>0.1 0.2</pre></div><div><small>出力例 1</small><pre>0.30</pre></div><div><small>入力例 2</small><pre>1.005 0</pre></div><div><small>出力例 2</small><pre>1.01</pre></div></div>
@@ -1523,28 +1614,35 @@ print(total.quantize(Decimal(&quot;0.01&quot;), rounding=ROUND_HALF_UP))</pre><p
 </article>
 <article id="q95">
 <div class="tag"><span>Q095</span>第11章　標準ライブラリ応用<b>collections.deque</b></div>
-<h2>窓口の待ち行列</h2>
-<div class="task"><b>課題</b><p class="format">窓口で列の先頭から <code>k</code> 人を案内した後、次に案内する人の名前を出力してください。</p></div>
-<h3>入力形式</h3><pre>name1 name2 ...
-k</pre><p>1 行目には英字の名前が 1〜20 人分、並んでいる順に与えられます。2 行目の k は 0 以上、列の人数以下の整数です。</p>
-<h3>出力形式</h3><p class="format">次の人がいれば名前を、全員を案内し終えたら <code>empty</code> を出力します。</p>
-<div class="grid"><div><small>入力例 1</small><pre>A B C
-1</pre></div><div><small>出力例 1</small><pre>B</pre></div><div><small>入力例 2</small><pre>Ada
-1</pre></div><div><small>出力例 2</small><pre>empty</pre></div></div>
-<p class="hint"><b>ヒント　</b>先頭の人を左端から取り出せる両端キューを使ってみましょう。</p>
+<h2>列の先頭で案内し、末尾で受け付ける</h2>
+<div class="task"><b>課題</b><p class="format">待ち行列から先頭の 1 人を案内し、2 行目の人を列の末尾に追加してください。
+その後、もう 1 人を先頭から案内して、案内した 2 人と残った列を出力してください。</p></div>
+<h3>入力形式</h3><pre>n1 n2 ...
+name</pre><p>1 行目には英字の名前が 1〜20 個並びます。2 行目は新しく並ぶ人の名前です。</p>
+<h3>出力形式</h3><p class="format">1 行目　案内した 2 人を順に空白区切りで出力
+2 行目　残った人を先頭から空白区切りで出力。空なら <code>empty</code></p>
+<div class="grid"><div><small>入力例 1</small><pre>A B D
+C</pre></div><div><small>出力例 1</small><pre>A B
+D C</pre></div><div><small>入力例 2</small><pre>A
+C</pre></div><div><small>出力例 2</small><pre>A C
+empty</pre></div></div>
+<p class="hint"><b>ヒント　</b>取り出しは popleft()、新しい人の追加は append() です。</p>
 <details><summary>解答例と解説</summary><pre>from collections import deque
 
 queue = deque(input().split())
-k = int(input())
-for _ in range(k):
-    queue.popleft()
-print(queue[0] if queue else &quot;empty&quot;)</pre><p>deque の popleft() は左端の要素を取り出します。リストの pop(0) と違い、後ろの要素を 1 つずつ前に詰める必要がありません。列が空になったら、先頭の要素を参照せずに empty を表示します。</p></details>
+name = input()
+first = queue.popleft()
+queue.append(name)
+second = queue.popleft()
+print(first, second)
+print(&quot; &quot;.join(queue) or &quot;empty&quot;)</pre><p>popleft() は先頭の値を取り出して列から削除し、append() は末尾に値を追加します。初めに 1 人しかいなくても、追加した人が次に案内されるため、2 回目の popleft() は実行できます。</p></details>
 </article>
 <article id="q96">
 <div class="tag"><span>Q096</span>第12章　仮想環境とパッケージ<b>venv</b></div>
 <h2>仮想環境を見分ける</h2>
 <div class="task"><b>課題</b><p class="format">2 つのパスを比べて、venv で作った仮想環境を使っているかどうかを判定してください。
-1 行目は <code>sys.prefix</code>、2 行目は <code>sys.base_prefix</code> の値です。</p></div>
+1 行目は <code>sys.prefix</code>、2 行目は <code>sys.base_prefix</code> の値です。
+操作演習の <code>check.py</code> が表示する 1 行目と 2 行目に対応する値です。</p></div>
 <h3>入力形式</h3><pre>prefix
 base_prefix</pre><p>各行に空白を含まない 1〜80 文字のパスが与えられます。2 つのパスは文字列として比較します。</p>
 <h3>出力形式</h3><p class="format">パスが異なれば <code>venv</code>、同じなら <code>base</code> を出力します。</p>
@@ -1596,9 +1694,10 @@ else:
 </article>
 <article id="q99">
 <div class="tag"><span>Q099</span>第14章　対話環境と履歴<b>readline の履歴</b></div>
-<h2>入力履歴を呼び出す</h2>
+<h2>古い順に履歴を読む</h2>
 <div class="task"><b>課題</b><p class="format">対話環境の入力履歴から、古い順に数えて <code>k</code> 行目を出力してください。
-<code>readline.get_history_item</code> と同じく、最も古い行を 1 行目とします。</p></div>
+<code>readline.get_history_item</code> と同じく、最も古い行を 1 行目とします。
+履歴番号は古い順です。対話モードで ↑ キーを押すと、新しい入力から逆順に戻る点にも注意してください。</p></div>
 <h3>入力形式</h3><pre>n k
 履歴 1
 ...

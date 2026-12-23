@@ -11,6 +11,10 @@ out.mkdir(exist_ok=True)
 vendor=root/'vendor'
 pyodide_version='0.19.1'
 python_version='3.9.5'
+# Revision 1 answers that still pass revision 2, including the old terminal steps.
+# tests/engine.cjs and tests/revisions.cjs verify this policy in the embedded runtime.
+compatible_updates = [1, 3, 4, 5, 14, 18, 19, 22, 32, 34, 35, 38, 40, 41,
+                      61, 63, 67, 70, 71, 79, 89, 90, 93, 94, 96, 98, 99, 100]
 read=lambda p:p.read_text(encoding='utf-8')
 def js(x):
     return json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
@@ -41,10 +45,13 @@ def make_worker():
     return b64(gzip.compress(w.encode(),compresslevel=3,mtime=0))
 def build():
     lessons=read_lessons()
+    previous=json.loads(read(src/'questions-v1.json'))
+    assert set(compatible_updates)<=set(map(int,previous))
     if set(lessons)!={q['id'] for q in bank}:
         raise ValueError('Each question must have exactly one lesson')
     for q in bank:
         assert len(q['tests'])>=5
+        q['revision']=2 if str(q['id']) in previous else 1
         q['lesson']=lessons[q['id']]
         if q['id'] in labs:
             q['lab']=labs[q['id']]
@@ -53,7 +60,7 @@ def build():
     page=read(src/'index.html')
     app=read(src/'terminal.js')+'\n'+read(src/'app.js')
     css=cm('lib/codemirror.css').decode()+'\n'+read(src/'styles.css')+'\n'+read(src/'terminal.css')
-    for k,v in dict(CSS=css,EDITOR=editor.replace('</script','<\\/script'),LICENSES=html.escape(info),QUESTIONS=js(bank),CHAPTERS=js(chapters),WEIGHTS=js(official),PYTHON_VERSION=js(python_version),APP=app,RUNTIME=make_worker()).items():
+    for k,v in dict(CSS=css,EDITOR=editor.replace('</script','<\\/script'),LICENSES=html.escape(info),QUESTIONS=js(bank),PREVIOUS=js(previous),COMPATIBLE_UPDATES=js(compatible_updates),CHAPTERS=js(chapters),WEIGHTS=js(official),PYTHON_VERSION=js(python_version),APP=app,RUNTIME=make_worker()).items():
         page=page.replace('%%'+k+'%%',v)
     (out/'PyDeck.html').write_text(page,encoding='utf-8')
     print('app:',len(page),'characters')

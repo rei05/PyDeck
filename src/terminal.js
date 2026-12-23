@@ -27,8 +27,8 @@ function labSwitch(){
  $('#modeSwitch')?.remove()
  if(!q.lab)return
  $('#tabs').insertAdjacentHTML('afterend',`<div id="modeSwitch">
-   <button data-do="mode:lab" aria-pressed="${labMode}">${icon('terminal',16)}操作演習</button>
-   <button data-do="mode:code" aria-pressed="${!labMode}">${icon('code',16)}コード演習</button>
+   <button data-do="mode:lab" aria-pressed="${labMode}">${icon('terminal',16)}操作演習<span class="mode-status ${modeCompleted(q.id,'lab')?'met':''}">${modeStatus(q.id,'lab')}</span></button>
+   <button data-do="mode:code" aria-pressed="${!labMode}">${icon('code',16)}コード演習<span class="mode-status ${modeCompleted(q.id,'code')?'met':''}">${modeStatus(q.id,'code')}</span></button>
  </div>`)
 }
 function setLabMode(active){
@@ -42,6 +42,7 @@ class PracticeTerminal {
  constructor(question){
    const l=this.lesson=question.lab
    this.id=question.id
+   this.revision=question.revision
    this.mode=l.mode
    this.step=0
    this.queue=[]
@@ -118,7 +119,7 @@ class PracticeTerminal {
         if(this.closed||this.failed)return
         if(data.ready){
           const {mode,setup,files}=this.lesson
-          w.postMessage({op:'init',config:{id:this.id,mode,setup,files}})
+          w.postMessage({op:'init',config:{id:this.id,revision:this.revision,mode,setup,files}})
         }else if(data.terminal)this.receive(data.terminal)
         else this.fail('端末を起動できませんでした。リセットしてもう一度試してください。')
       }
